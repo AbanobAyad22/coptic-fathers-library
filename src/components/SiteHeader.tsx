@@ -1,0 +1,164 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { AArrowDown, AArrowUp, Menu, Moon, Sun, User } from "lucide-react";
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { useAuth } from "@/hooks/use-auth";
+import { useReadingPrefs } from "@/hooks/use-reading-prefs";
+import { supabase } from "@/integrations/supabase/client";
+
+const NAV = [
+  { to: "/", label: "الرئيسية" },
+  { to: "/quotes", label: "الأقوال" },
+  { to: "/search", label: "البحث" },
+  { to: "/about", label: "عن الموقع" },
+] as const;
+
+function Logo() {
+  return (
+    <span className="flex size-8 items-center justify-center rounded-lg bg-primary" aria-hidden>
+      <svg viewBox="0 0 64 64" className="size-5 fill-gold dark:fill-primary-foreground">
+        <path d="M28 8h8v16h16v8H36v24h-8V32H12v-8h16z" />
+      </svg>
+    </span>
+  );
+}
+
+export function SiteHeader() {
+  const { user, isAdmin } = useAuth();
+  const prefs = useReadingPrefs();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  async function signOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    void navigate({ to: "/", replace: true });
+  }
+
+  return (
+    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-14 max-w-5xl items-center gap-1 px-3">
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <SheetTrigger asChild>
+            <Button variant="ghost" size="icon" className="md:hidden" aria-label="القائمة">
+              <Menu className="size-5" />
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="right" className="w-64">
+            <SheetHeader>
+              <SheetTitle>مكتبة الآباء</SheetTitle>
+            </SheetHeader>
+            <nav className="flex flex-col gap-1 px-3">
+              {NAV.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-md px-3 py-2.5 font-semibold hover:bg-accent"
+                  activeProps={{ className: "text-gold" }}
+                  activeOptions={{ exact: true, includeSearch: false }}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          </SheetContent>
+        </Sheet>
+
+        <Link to="/" className="flex min-w-0 items-center gap-2 font-bold">
+          <Logo />
+          <span className="truncate text-lg">مكتبة الآباء</span>
+        </Link>
+
+        <nav className="mr-6 hidden items-center gap-1 md:flex">
+          {NAV.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className="rounded-md px-3 py-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
+              activeProps={{ className: "text-foreground" }}
+              activeOptions={{ exact: true, includeSearch: false }}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="mr-auto flex shrink-0 items-center">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => prefs.changeScale(-1)}
+            disabled={!prefs.canShrink}
+            aria-label="تصغير الخط"
+          >
+            <AArrowDown className="size-5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => prefs.changeScale(1)}
+            disabled={!prefs.canGrow}
+            aria-label="تكبير الخط"
+          >
+            <AArrowUp className="size-5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={prefs.toggleDark}
+            aria-label={prefs.dark ? "الوضع النهاري" : "الوضع الليلي"}
+          >
+            {prefs.dark ? <Sun className="size-5" /> : <Moon className="size-5" />}
+          </Button>
+
+          {user ? (
+            <DropdownMenu dir="rtl">
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="حسابي">
+                  <User className="size-5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-52">
+                <DropdownMenuLabel className="truncate text-xs font-normal text-muted-foreground">
+                  {user.email}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/favorites">المفضلة</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/profile">الملف الشخصي</Link>
+                </DropdownMenuItem>
+                {isAdmin && (
+                  <DropdownMenuItem asChild>
+                    <Link to="/admin">لوحة التحكم</Link>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => void signOut()}>تسجيل الخروج</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Button variant="ghost" size="sm" asChild className="px-2">
+              <Link to="/auth">دخول</Link>
+            </Button>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}

@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Public reads go through server functions in `src/lib/library.functions.ts` (publishable-key client in `library.server.ts`); why: pages are server-rendered and must not use the browser client in loaders.
+- Signed-in writes (favorites, profile, admin CRUD) use the browser Supabase client under RLS; admin rights live in `user_roles` and are checked with `has_role`.
+- Rich HTML is sanitized on the server (`sanitizeHtml` in `library.server.ts`) before it reaches a page; never render stored HTML that skipped it outside the admin editor.
+- Storage bucket `images` is private (workspace blocks public buckets); images are served through `/api/images/$` and stored in the database as that relative URL.
+- Auth state has one subscriber, `AuthProvider` in `src/hooks/use-auth.tsx`; components read `useAuth()`.
+- UI text is Arabic and RTL; pass `dir="rtl"` to Radix components that take it.
