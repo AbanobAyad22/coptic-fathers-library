@@ -149,6 +149,34 @@ export type Database = {
           },
         ]
       }
+      messages: {
+        Row: {
+          body: string
+          created_at: string
+          email: string
+          id: string
+          kind: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          email: string
+          id?: string
+          kind: string
+          name: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          email?: string
+          id?: string
+          kind?: string
+          name?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null

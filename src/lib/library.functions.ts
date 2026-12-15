@@ -5,8 +5,11 @@ import {
   getContent,
   getFatherPage,
   getHome,
+  getTopic,
   listFathers,
+  listFathersWithCounts,
   listTopics,
+  listTopicsWithCounts,
   searchContents,
 } from "./library.server";
 
@@ -15,6 +18,18 @@ export const getHomeFn = createServerFn({ method: "GET" }).handler(async () => g
 export const listFathersFn = createServerFn({ method: "GET" }).handler(async () => listFathers());
 
 export const listTopicsFn = createServerFn({ method: "GET" }).handler(async () => listTopics());
+
+export const listFathersWithCountsFn = createServerFn({ method: "GET" }).handler(async () =>
+  listFathersWithCounts(),
+);
+
+export const listTopicsWithCountsFn = createServerFn({ method: "GET" }).handler(async () =>
+  listTopicsWithCounts(),
+);
+
+export const getTopicFn = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ slug: z.string().min(1).max(120) }).parse(d))
+  .handler(async ({ data }) => getTopic(data.slug));
 
 export const getFatherPageFn = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ slug: z.string().min(1).max(120) }).parse(d))

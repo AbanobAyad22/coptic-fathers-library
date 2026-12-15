@@ -15,6 +15,13 @@
       "when": 1797070182504,
       "tag": "0001_profiles_and_images",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797307671686,
+      "tag": "0002_create_messages",
+      "breakpoints": true
     }
   ]
 }

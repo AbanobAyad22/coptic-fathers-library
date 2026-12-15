@@ -5,20 +5,13 @@ import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 
 import { ContentCard } from "@/components/ContentCard";
+import { FilterSelect } from "@/components/FilterSelect";
 import { EmptyState, PageContainer, RouteError, RouteNotFound } from "@/components/PageStates";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { CONTENT_TYPES, CONTENT_TYPE_LABELS } from "@/lib/content-types";
 import { fathersQuery, searchQuery, topicsQuery } from "@/lib/queries";
 
-const ALL = "all";
 const DESCRIPTION = "ابحث بالكلمات داخل كل محتوى مكتبة الآباء، مع فلاتر للأب ونوع المحتوى والموضوع.";
 
 export const Route = createFileRoute("/search")({
@@ -55,34 +48,6 @@ export const Route = createFileRoute("/search")({
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
 });
-
-function FilterSelect({
-  label,
-  value,
-  onChange,
-  options,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  options: { value: string; label: string }[];
-}) {
-  return (
-    <Select dir="rtl" value={value || ALL} onValueChange={(v) => onChange(v === ALL ? "" : v)}>
-      <SelectTrigger aria-label={label} className="bg-card">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value={ALL}>{`${label}: الكل`}</SelectItem>
-        {options.map((o) => (
-          <SelectItem key={o.value} value={o.value}>
-            {o.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
-}
 
 function SearchPage() {
   const filters = Route.useSearch();

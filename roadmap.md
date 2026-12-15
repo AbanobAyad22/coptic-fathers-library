@@ -1,5 +1,3 @@
 # Roadmap
-- [x] Public pages: home, father, content, search, quotes, about
-- [x] Sign-in, profile (name + photo), favorites
-- [x] Admin panel: fathers, contents, topics with rich text editor
-- [x] Check in the running app
+- [x] Phase 1: header nav, /fathers, /topics, /topics/$slug, footer, /contact + admin messages tab
+- [ ] Phase 2 (waits on the user's confirmation): favorites — heart on every card, optimistic toggle, return-after-sign-in, /favorites filters, header counter, FK from favorites.user_id to accounts

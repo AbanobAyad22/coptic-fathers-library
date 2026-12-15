@@ -37,3 +37,4 @@ use the editor.
 - Auth state has one subscriber, `AuthProvider` in `src/hooks/use-auth.tsx`; components read `useAuth()`.
 - UI text is Arabic and RTL; pass `dir="rtl"` to Radix components that take it.
 - `src/router.tsx` dehydrates the QueryClient into the page and hydrates it in the browser; why: without it `useSuspenseQuery` pages blank and refetch after load.
+- The contact form submits through `sendMessageFn` (`src/lib/contact.*`), which validates with the shared `contactSchema`, inserts under the public insert-only policy and then calls `notifyOwner`; why: the honeypot and validation must run on the server.

@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as QuotesRouteImport } from './routes/quotes'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SearchRouteImport } from './routes/search'
@@ -20,9 +21,13 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedFavoritesRouteImport } from './routes/_authenticated/favorites'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as ContentIdRouteImport } from './routes/content.$id'
+import { Route as FathersIndexRouteImport } from './routes/fathers.index'
 import { Route as FathersSlugRouteImport } from './routes/fathers.$slug'
+import { Route as TopicsIndexRouteImport } from './routes/topics.index'
+import { Route as TopicsSlugRouteImport } from './routes/topics.$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminContentsRouteImport } from './routes/_authenticated/admin.contents'
+import { Route as AuthenticatedAdminMessagesRouteImport } from './routes/_authenticated/admin.messages'
 import { Route as AuthenticatedAdminTopicsRouteImport } from './routes/_authenticated/admin.topics'
 import { Route as ApiImagesSplatRouteImport } from './routes/api/images/$'
 
@@ -43,6 +48,11 @@ const AboutRoute = AboutRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
 const QuotesRoute = QuotesRouteImport.update({
@@ -80,9 +90,24 @@ const ContentIdRoute = ContentIdRouteImport.update({
   path: '/content/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FathersIndexRoute = FathersIndexRouteImport.update({
+  id: '/fathers/',
+  path: '/fathers/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FathersSlugRoute = FathersSlugRouteImport.update({
   id: '/fathers/$slug',
   path: '/fathers/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TopicsIndexRoute = TopicsIndexRouteImport.update({
+  id: '/topics/',
+  path: '/topics/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TopicsSlugRoute = TopicsSlugRouteImport.update({
+  id: '/topics/$slug',
+  path: '/topics/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
@@ -94,6 +119,12 @@ const AuthenticatedAdminContentsRoute =
   AuthenticatedAdminContentsRouteImport.update({
     id: '/contents',
     path: '/contents',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminMessagesRoute =
+  AuthenticatedAdminMessagesRouteImport.update({
+    id: '/messages',
+    path: '/messages',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminTopicsRoute =
@@ -112,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
   '/quotes': typeof QuotesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
@@ -120,7 +152,11 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/content/$id': typeof ContentIdRoute
   '/fathers/$slug': typeof FathersSlugRoute
+  '/topics/$slug': typeof TopicsSlugRoute
+  '/fathers/': typeof FathersIndexRoute
+  '/topics/': typeof TopicsIndexRoute
   '/admin/contents': typeof AuthenticatedAdminContentsRoute
+  '/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/admin/topics': typeof AuthenticatedAdminTopicsRoute
   '/api/images/$': typeof ApiImagesSplatRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
@@ -129,6 +165,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
   '/quotes': typeof QuotesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
@@ -136,7 +173,11 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/content/$id': typeof ContentIdRoute
   '/fathers/$slug': typeof FathersSlugRoute
+  '/topics/$slug': typeof TopicsSlugRoute
+  '/fathers': typeof FathersIndexRoute
+  '/topics': typeof TopicsIndexRoute
   '/admin/contents': typeof AuthenticatedAdminContentsRoute
+  '/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/admin/topics': typeof AuthenticatedAdminTopicsRoute
   '/api/images/$': typeof ApiImagesSplatRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
@@ -147,6 +188,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
   '/quotes': typeof QuotesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
@@ -155,7 +197,11 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/content/$id': typeof ContentIdRoute
   '/fathers/$slug': typeof FathersSlugRoute
+  '/topics/$slug': typeof TopicsSlugRoute
+  '/fathers/': typeof FathersIndexRoute
+  '/topics/': typeof TopicsIndexRoute
   '/_authenticated/admin/contents': typeof AuthenticatedAdminContentsRoute
+  '/_authenticated/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/_authenticated/admin/topics': typeof AuthenticatedAdminTopicsRoute
   '/api/images/$': typeof ApiImagesSplatRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
@@ -166,6 +212,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/auth'
+    | '/contact'
     | '/quotes'
     | '/reset-password'
     | '/search'
@@ -174,7 +221,11 @@ export interface FileRouteTypes {
     | '/profile'
     | '/content/$id'
     | '/fathers/$slug'
+    | '/topics/$slug'
+    | '/fathers/'
+    | '/topics/'
     | '/admin/contents'
+    | '/admin/messages'
     | '/admin/topics'
     | '/api/images/$'
     | '/admin/'
@@ -183,6 +234,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/auth'
+    | '/contact'
     | '/quotes'
     | '/reset-password'
     | '/search'
@@ -190,7 +242,11 @@ export interface FileRouteTypes {
     | '/profile'
     | '/content/$id'
     | '/fathers/$slug'
+    | '/topics/$slug'
+    | '/fathers'
+    | '/topics'
     | '/admin/contents'
+    | '/admin/messages'
     | '/admin/topics'
     | '/api/images/$'
     | '/admin'
@@ -200,6 +256,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/about'
     | '/auth'
+    | '/contact'
     | '/quotes'
     | '/reset-password'
     | '/search'
@@ -208,7 +265,11 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/content/$id'
     | '/fathers/$slug'
+    | '/topics/$slug'
+    | '/fathers/'
+    | '/topics/'
     | '/_authenticated/admin/contents'
+    | '/_authenticated/admin/messages'
     | '/_authenticated/admin/topics'
     | '/api/images/$'
     | '/_authenticated/admin/'
@@ -219,11 +280,15 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
+  ContactRoute: typeof ContactRoute
   QuotesRoute: typeof QuotesRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SearchRoute: typeof SearchRoute
   ContentIdRoute: typeof ContentIdRoute
   FathersSlugRoute: typeof FathersSlugRoute
+  TopicsSlugRoute: typeof TopicsSlugRoute
+  FathersIndexRoute: typeof FathersIndexRoute
+  TopicsIndexRoute: typeof TopicsIndexRoute
   ApiImagesSplatRoute: typeof ApiImagesSplatRoute
 }
 
@@ -255,6 +320,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/quotes': {
@@ -306,11 +378,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContentIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/fathers/': {
+      id: '/fathers/'
+      path: '/fathers'
+      fullPath: '/fathers/'
+      preLoaderRoute: typeof FathersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/fathers/$slug': {
       id: '/fathers/$slug'
       path: '/fathers/$slug'
       fullPath: '/fathers/$slug'
       preLoaderRoute: typeof FathersSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/topics/': {
+      id: '/topics/'
+      path: '/topics'
+      fullPath: '/topics/'
+      preLoaderRoute: typeof TopicsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/topics/$slug': {
+      id: '/topics/$slug'
+      path: '/topics/$slug'
+      fullPath: '/topics/$slug'
+      preLoaderRoute: typeof TopicsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/': {
@@ -325,6 +418,13 @@ declare module '@tanstack/react-router' {
       path: '/contents'
       fullPath: '/admin/contents'
       preLoaderRoute: typeof AuthenticatedAdminContentsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/messages': {
+      id: '/_authenticated/admin/messages'
+      path: '/messages'
+      fullPath: '/admin/messages'
+      preLoaderRoute: typeof AuthenticatedAdminMessagesRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/topics': {
@@ -346,12 +446,14 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminContentsRoute: typeof AuthenticatedAdminContentsRoute
+  AuthenticatedAdminMessagesRoute: typeof AuthenticatedAdminMessagesRoute
   AuthenticatedAdminTopicsRoute: typeof AuthenticatedAdminTopicsRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminContentsRoute: AuthenticatedAdminContentsRoute,
+  AuthenticatedAdminMessagesRoute: AuthenticatedAdminMessagesRoute,
   AuthenticatedAdminTopicsRoute: AuthenticatedAdminTopicsRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
 }
@@ -379,11 +481,15 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
+  ContactRoute: ContactRoute,
   QuotesRoute: QuotesRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SearchRoute: SearchRoute,
   ContentIdRoute: ContentIdRoute,
   FathersSlugRoute: FathersSlugRoute,
+  TopicsSlugRoute: TopicsSlugRoute,
+  FathersIndexRoute: FathersIndexRoute,
+  TopicsIndexRoute: TopicsIndexRoute,
   ApiImagesSplatRoute: ApiImagesSplatRoute,
 }
 export const routeTree = rootRouteImport

@@ -8,8 +8,10 @@ import {
   type ContentItemDTO,
   type FatherDTO,
   type FatherPageDTO,
+  type FatherWithCountDTO,
   type HomeDTO,
   type TopicDTO,
+  type TopicWithCountDTO,
 } from "./content-types";
 import { toItem, type ContentRow } from "./content-mapper";
 import { cairoDateString, pickDailyIndex } from "./daily-quote";
@@ -87,6 +89,48 @@ export async function listFathers(): Promise<FatherDTO[]> {
     .order("created_at");
   if (error) throw new Error(error.message);
   return (data as FatherRow[]).map(toFather);
+}
+
+type CountRel = { contents: { count: number }[] };
+function relCount(r: CountRel): number {
+  return r.contents[0]?.count ?? 0;
+}
+
+export async function listFathersWithCounts(): Promise<FatherWithCountDTO[]> {
+  const { data, error } = await publicDb()
+    .from("fathers")
+    .select(`${FATHER_COLS},contents(count)`)
+    .order("sort_order")
+    .order("created_at");
+  if (error) throw new Error(error.message);
+  return (data as unknown as (FatherRow & CountRel)[]).map((r) => ({
+    ...toFather(r),
+    contentCount: relCount(r),
+  }));
+}
+
+export async function listTopicsWithCounts(): Promise<TopicWithCountDTO[]> {
+  const { data, error } = await publicDb()
+    .from("topics")
+    .select("id,name,slug,contents(count)")
+    .order("name");
+  if (error) throw new Error(error.message);
+  return (data as unknown as (TopicDTO & CountRel)[]).map((r) => ({
+    id: r.id,
+    name: r.name,
+    slug: r.slug,
+    contentCount: relCount(r),
+  }));
+}
+
+export async function getTopic(slug: string): Promise<TopicDTO | null> {
+  const { data, error } = await publicDb()
+    .from("topics")
+    .select("id,name,slug")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data;
 }
 
 export async function listTopics(): Promise<TopicDTO[]> {

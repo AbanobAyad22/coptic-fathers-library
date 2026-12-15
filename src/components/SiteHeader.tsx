@@ -18,10 +18,12 @@ import { useReadingPrefs } from "@/hooks/use-reading-prefs";
 import { supabase } from "@/integrations/supabase/client";
 
 const NAV = [
-  { to: "/", label: "الرئيسية" },
-  { to: "/quotes", label: "الأقوال" },
-  { to: "/search", label: "البحث" },
-  { to: "/about", label: "عن الموقع" },
+  { to: "/", label: "الرئيسية", exact: true },
+  { to: "/fathers", label: "الآباء", exact: false },
+  { to: "/topics", label: "المواضيع", exact: false },
+  { to: "/quotes", label: "الأقوال", exact: false },
+  { to: "/search", label: "البحث", exact: false },
+  { to: "/favorites", label: "المفضلة", exact: false },
 ] as const;
 
 function Logo() {
@@ -53,27 +55,36 @@ export function SiteHeader() {
       <div className="mx-auto flex h-14 max-w-5xl items-center gap-1 px-3">
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="md:hidden" aria-label="القائمة">
+            <Button variant="ghost" size="icon" className="lg:hidden" aria-label="القائمة">
               <Menu className="size-5" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="right" className="w-64">
+          <SheetContent side="right" className="w-72">
             <SheetHeader>
               <SheetTitle>مكتبة الآباء</SheetTitle>
             </SheetHeader>
-            <nav className="flex flex-col gap-1 px-3">
+            <nav aria-label="القائمة الرئيسية" className="flex flex-col gap-1 px-3">
               {NAV.map((item) => (
                 <Link
                   key={item.to}
                   to={item.to}
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-md px-3 py-2.5 font-semibold hover:bg-accent"
-                  activeProps={{ className: "text-gold" }}
-                  activeOptions={{ exact: true, includeSearch: false }}
+                  className="flex min-h-12 items-center rounded-md border-r-4 border-transparent px-4 text-base font-semibold hover:bg-accent"
+                  activeProps={{ className: "border-gold bg-accent" }}
+                  activeOptions={{ exact: item.exact, includeSearch: false }}
                 >
                   {item.label}
                 </Link>
               ))}
+              {!user && (
+                <Link
+                  to="/auth"
+                  onClick={() => setMenuOpen(false)}
+                  className="mt-2 flex min-h-12 items-center justify-center rounded-md bg-primary px-4 text-base font-semibold text-primary-foreground"
+                >
+                  دخول
+                </Link>
+              )}
             </nav>
           </SheetContent>
         </Sheet>
@@ -83,14 +94,14 @@ export function SiteHeader() {
           <span className="truncate text-lg">مكتبة الآباء</span>
         </Link>
 
-        <nav className="mr-6 hidden items-center gap-1 md:flex">
+        <nav aria-label="القائمة الرئيسية" className="mr-6 hidden items-center gap-1 lg:flex">
           {NAV.map((item) => (
             <Link
               key={item.to}
               to={item.to}
-              className="rounded-md px-3 py-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
-              activeProps={{ className: "text-foreground" }}
-              activeOptions={{ exact: true, includeSearch: false }}
+              className="border-b-2 border-transparent px-3 py-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
+              activeProps={{ className: "border-gold text-foreground" }}
+              activeOptions={{ exact: item.exact, includeSearch: false }}
             >
               {item.label}
             </Link>

@@ -31,7 +31,10 @@ export type FatherDTO = {
   reposeYear: number | null;
 };
 
+export type FatherWithCountDTO = FatherDTO & { contentCount: number };
+
 export type TopicDTO = { id: string; name: string; slug: string };
+export type TopicWithCountDTO = TopicDTO & { contentCount: number };
 
 export type ContentItemDTO = {
   id: string;

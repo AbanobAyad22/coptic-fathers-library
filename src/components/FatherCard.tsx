@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { formatYears, type FatherDTO } from "@/lib/content-types";
 import { FatherAvatar } from "./FatherAvatar";
 
-export function FatherCard({ father }: { father: FatherDTO }) {
+export function FatherCard({ father, count }: { father: FatherDTO; count?: number }) {
   const years = formatYears(father.birthYear, father.reposeYear);
   return (
     <Link
@@ -17,6 +17,9 @@ export function FatherCard({ father }: { father: FatherDTO }) {
           {father.name}
         </h3>
         {years && <p className="mt-1 text-xs text-muted-foreground">{years}</p>}
+        {count !== undefined && (
+          <p className="mt-1 text-xs font-semibold text-gold">عدد المحتويات: {count}</p>
+        )}
       </div>
       <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{father.bio}</p>
     </Link>

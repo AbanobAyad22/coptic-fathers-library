@@ -16,6 +16,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/hooks/use-auth";
 import { READING_PREFS_SCRIPT } from "@/hooks/use-reading-prefs";
+import { fathersQuery } from "@/lib/queries";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 const DESCRIPTION =
@@ -82,6 +83,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // The footer lists the fathers. prefetchQuery never throws, so a failed read cannot break a page.
+  loader: ({ context }) => context.queryClient.prefetchQuery(fathersQuery()),
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or

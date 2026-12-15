@@ -18,19 +18,20 @@ const TABS = [
   { to: "/admin", label: "الآباء" },
   { to: "/admin/contents", label: "المحتوى" },
   { to: "/admin/topics", label: "الموضوعات" },
+  { to: "/admin/messages", label: "الرسائل" },
 ] as const;
 
 function AdminLayout() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8">
       <h1 className="text-2xl font-bold">لوحة التحكم</h1>
-      <nav className="mt-5 flex gap-2 border-b">
+      <nav className="mt-5 flex gap-2 overflow-x-auto border-b">
         {TABS.map((tab) => (
           <Link
             key={tab.to}
             to={tab.to}
             activeOptions={{ exact: true }}
-            className="-mb-px border-b-2 border-transparent px-4 py-2.5 font-semibold text-muted-foreground hover:text-foreground"
+            className="-mb-px shrink-0 border-b-2 border-transparent px-4 py-2.5 font-semibold text-muted-foreground hover:text-foreground"
             activeProps={{ className: "border-gold text-foreground" }}
           >
             {tab.label}

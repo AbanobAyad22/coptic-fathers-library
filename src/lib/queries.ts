@@ -5,8 +5,11 @@ import {
   getContentFn,
   getFatherPageFn,
   getHomeFn,
+  getTopicFn,
   listFathersFn,
+  listFathersWithCountsFn,
   listTopicsFn,
+  listTopicsWithCountsFn,
   searchContentsFn,
 } from "./library.functions";
 
@@ -17,6 +20,22 @@ export const fathersQuery = () =>
 
 export const topicsQuery = () =>
   queryOptions({ queryKey: ["topics"], queryFn: () => listTopicsFn() });
+
+export const fathersWithCountsQuery = () =>
+  queryOptions({ queryKey: ["fathers", "counts"], queryFn: () => listFathersWithCountsFn() });
+
+export const topicsWithCountsQuery = () =>
+  queryOptions({ queryKey: ["topics", "counts"], queryFn: () => listTopicsWithCountsFn() });
+
+export const topicQuery = (slug: string) =>
+  queryOptions({
+    queryKey: ["topic", slug],
+    queryFn: async () => {
+      const topic = await getTopicFn({ data: { slug } });
+      if (!topic) throw notFound();
+      return topic;
+    },
+  });
 
 export const fatherPageQuery = (slug: string) =>
   queryOptions({
