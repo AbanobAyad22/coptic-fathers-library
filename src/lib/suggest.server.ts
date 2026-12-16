@@ -1,14 +1,15 @@
 import { normalizeArabicQuery, toLikePattern } from "./arabic-search";
-import { BIBLE_BOOKS, foldArabic } from "./bible-books";
-import { bibleBook } from "./bible.server";
+import { BIBLE_BOOKS, foldArabic, formatRef } from "./bible-books";
+import { bibleBook, searchBible } from "./bible.server";
 import { publicDb } from "./library.server";
 
 export type Suggestion = {
-  kind: "word" | "title" | "father";
+  kind: "word" | "title" | "father" | "verse";
   label: string;
   /** Search text to run when chosen; fathers open their own page instead. */
   q: string;
   slug?: string;
+  verse?: { book: number; chapter: number; verse: number };
 };
 
 const MARKS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
@@ -49,9 +50,13 @@ async function bibleWordSuggestions(prefixWords: string[], last: string): Promis
   const p = foldArabic(last);
   if (p.length < 2) return [];
   const index = await buildWordIndex();
-  const matches = index.filter(
-    (e) => e.key !== p && (e.key.startsWith(p) || e.key.startsWith(`ال${p}`)),
-  );
+  const find = (key: string) =>
+    index.filter((e) => e.key.startsWith(key) || e.key.startsWith(`ال${key}`));
+  let matches = find(p);
+  // A leading conjunction (و، ف، ب، ل، ك) may be glued to the word.
+  if (matches.length === 0 && p.length > 2 && "وفبلك".includes(p[0] ?? "")) {
+    matches = find(p.slice(1));
+  }
   return matches
     .sort((a, b) => b.count - a.count)
     .slice(0, 6)
@@ -59,6 +64,16 @@ async function bibleWordSuggestions(prefixWords: string[], last: string): Promis
       const text = [...prefixWords, e.word].join(" ");
       return { kind: "word", label: text, q: text };
     });
+}
+
+async function verseSuggestions(query: string): Promise<Suggestion[]> {
+  const { hits } = await searchBible(query);
+  return hits.slice(0, 3).map((h) => ({
+    kind: "verse",
+    label: `${h.text.length > 70 ? `${h.text.slice(0, 70)}…` : h.text} — ${formatRef({ book: h.book, chapter: h.chapter, from: h.verse })}`,
+    q: query,
+    verse: { book: h.book, chapter: h.chapter, verse: h.verse },
+  }));
 }
 
 export async function suggest(rawQuery: string): Promise<Suggestion[]> {
@@ -69,8 +84,9 @@ export async function suggest(rawQuery: string): Promise<Suggestion[]> {
   const pattern = toLikePattern(normalized);
   const db = publicDb();
 
-  const [bibleWords, titles, fathers] = await Promise.all([
+  const [bibleWords, verses, titles, fathers] = await Promise.all([
     bibleWordSuggestions(words.slice(0, -1), last).catch(() => []),
+    verseSuggestions(normalized).catch(() => []),
     db
       .from("contents")
       .select("title")
@@ -97,5 +113,5 @@ export async function suggest(rawQuery: string): Promise<Suggestion[]> {
     seen.add(t.title);
     out.push({ kind: "title", label: t.title, q: t.title });
   }
-  return [...out, ...bibleWords];
+  return [...out, ...bibleWords, ...verses];
 }

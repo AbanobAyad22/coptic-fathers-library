@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { BookOpen, FileText, Search, User } from "lucide-react";
+import { BookMarked, BookOpen, FileText, Search, User } from "lucide-react";
 import { useEffect, useId, useState, type FormEvent, type KeyboardEvent } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { suggestFn } from "@/lib/suggest.functions";
 import type { Suggestion } from "@/lib/suggest.server";
 
-const ICONS = { word: BookOpen, title: FileText, father: User } as const;
+const LABELS = { word: "الكتاب المقدس", verse: "آية", father: "أب", title: "المكتبة" } as const;
+const ICONS = { word: BookOpen, title: FileText, father: User, verse: BookMarked } as const;
 
 /** Quick search with live suggestions: Bible words, library titles and fathers. */
 export function SearchBox({ initial = "" }: { initial?: string }) {
@@ -41,6 +42,15 @@ export function SearchBox({ initial = "" }: { initial?: string }) {
     if (item.kind === "father" && item.slug) {
       setOpen(false);
       void navigate({ to: "/fathers/$slug", params: { slug: item.slug } });
+      return;
+    }
+    if (item.kind === "verse" && item.verse) {
+      setOpen(false);
+      void navigate({
+        to: "/bible/$book/$chapter",
+        params: { book: String(item.verse.book), chapter: String(item.verse.chapter) },
+        search: { v: String(item.verse.verse) },
+      });
       return;
     }
     setQ(item.q);
