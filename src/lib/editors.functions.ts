@@ -80,3 +80,57 @@ export const removeEditorFn = createServerFn({ method: "POST" })
     if (user) await db.from("user_roles").delete().eq("user_id", user.id).eq("role", "admin");
     return { ok: true };
   });
+
+export type EditorRequestDTO = { userId: string; email: string; note: string; createdAt: string };
+
+export const listEditorRequestsFn = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<EditorRequestDTO[]> => {
+    const db = await adminDb(context);
+    const { data, error } = await db
+      .from("editor_requests")
+      .select("user_id,email,note,created_at")
+      .eq("status", "pending")
+      .order("created_at");
+    if (error) throw new Error(error.message);
+    return data.map((r) => ({
+      userId: r.user_id,
+      email: r.email,
+      note: r.note,
+      createdAt: r.created_at,
+    }));
+  });
+
+const requestIdSchema = z.object({ userId: z.string().uuid() });
+
+export const approveEditorRequestFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => requestIdSchema.parse(d))
+  .handler(async ({ context, data }) => {
+    const db = await adminDb(context);
+    const { data: user, error: userError } = await db.auth.admin.getUserById(data.userId);
+    if (userError || !user.user?.email) throw new Error("المستخدم غير موجود");
+    if (!user.user.email_confirmed_at) throw new Error("لم يؤكد المستخدم بريده بعد");
+    const email = user.user.email.toLowerCase();
+    const { error: e1 } = await db.from("admin_emails").upsert({ email });
+    if (e1) throw new Error(e1.message);
+    const { error: e2 } = await db
+      .from("user_roles")
+      .upsert({ user_id: data.userId, role: "admin" }, { onConflict: "user_id,role" });
+    if (e2) throw new Error(e2.message);
+    await db.from("editor_requests").delete().eq("user_id", data.userId);
+    return { ok: true };
+  });
+
+export const rejectEditorRequestFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => requestIdSchema.parse(d))
+  .handler(async ({ context, data }) => {
+    const db = await adminDb(context);
+    const { error } = await db
+      .from("editor_requests")
+      .update({ status: "rejected" })
+      .eq("user_id", data.userId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });

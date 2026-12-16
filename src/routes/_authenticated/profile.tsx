@@ -4,6 +4,7 @@ import { User } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { EditorAccessCard } from "@/components/EditorAccessCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -123,6 +124,7 @@ function ProfilePage() {
           {uploading ? "جارٍ رفع الصورة…" : "حفظ"}
         </Button>
       </form>
+      <EditorAccessCard userId={user.id} email={user.email ?? ""} />
     </div>
   );
 }
