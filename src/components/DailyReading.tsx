@@ -34,40 +34,40 @@ export function DailyReading() {
   }
 
   return (
-    <section aria-labelledby="daily-reading" className="section-rule">
-      <div className="flex flex-wrap items-end justify-between gap-2">
+    <section
+      aria-labelledby="daily-reading"
+      className="flex flex-col rounded-2xl border bg-card p-5 shadow-soft"
+    >
+      <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="mb-1 text-xs font-bold tracking-widest text-gold">
+          <p className="text-xs font-bold tracking-widest text-gold">
             {progress ? progress.name : "اقتراح اليوم"}
           </p>
-          <h2 id="daily-reading" className="text-2xl font-bold">
+          <h2 id="daily-reading" className="mt-1 text-lg font-bold">
             قراءة اليوم
           </h2>
         </div>
         {streak > 0 && (
-          <p className="inline-flex items-center gap-1 rounded-full border bg-card px-3 py-1 text-sm font-semibold">
+          <p className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-semibold">
             <Flame className="size-4 text-gold" aria-hidden />
-            {streak} {streak === 1 ? "يوم" : "أيام"} متتالية
+            {streak} {streak === 1 ? "يوم" : "أيام"}
           </p>
         )}
       </div>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <div className="mt-4 flex flex-wrap gap-2">
         {items.map((c) => (
           <Link
             key={`${c.book}:${c.chapter}`}
             to="/bible/$book/$chapter"
             params={{ book: String(c.book), chapter: String(c.chapter) }}
-            className="rounded-xl border bg-card p-4 font-bold shadow-soft hover:border-gold/60"
+            className="rounded-lg border bg-background px-4 py-2 text-sm font-bold hover:border-gold/60 hover:text-gold"
           >
             {getBook(c.book)?.name} {c.chapter}
-            <span className="mt-1 block text-xs font-normal text-muted-foreground">
-              اضغط للقراءة
-            </span>
           </Link>
         ))}
       </div>
       {progress && (
-        <div className="mt-3">
+        <div className="mt-auto pt-4">
           <div
             className="h-2 overflow-hidden rounded-full bg-muted"
             role="progressbar"

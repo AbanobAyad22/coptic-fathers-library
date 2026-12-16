@@ -1,9 +1,9 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, BookOpen, Library, Quote } from "lucide-react";
+import { ArrowLeft, BookMarked, BookOpen, Library, Quote } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { FatherCard } from "@/components/FatherCard";
+import { FatherAvatar } from "@/components/FatherAvatar";
 import { EmptyState, RouteError, RouteNotFound } from "@/components/PageStates";
 import { SearchBox } from "@/components/SearchBox";
 import { formatRef } from "@/lib/bible-books";
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/")({
 
 function SectionTitle({ children }: { children: string }) {
   return (
-    <h2 className="mb-5 flex items-center gap-3 text-xl font-bold">
+    <h2 className="flex items-center gap-3 text-xl font-bold">
       <span className="h-6 w-1 rounded-full bg-gold" aria-hidden />
       {children}
     </h2>
@@ -80,8 +80,8 @@ function Index() {
         </div>
       </section>
 
-      <div className="mx-auto flex max-w-6xl flex-col gap-14 px-4 py-12 sm:px-6 lg:px-8">
-        <nav aria-label="استكشف المكتبة" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-10 sm:px-6 lg:px-8">
+        <nav aria-label="استكشف المكتبة" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <LinkTile
             to="/fathers"
             icon={<Library />}
@@ -89,46 +89,62 @@ function Index() {
             detail={`${data.fathers.length} أب`}
           />
           <LinkTile to="/quotes" icon={<Quote />} title="الأقوال" detail="كلمات للتأمل" />
-          <LinkTile
-            to="/search"
-            icon={<BookOpen />}
-            title="كل المحتوى"
-            detail="كتب وعظات ومقالات"
-          />
+          <LinkTile to="/bible" icon={<BookMarked />} title="الكتاب المقدس" detail="قراءة وبحث" />
+          <LinkTile to="/search" icon={<BookOpen />} title="كل المحتوى" detail="كتب وعظات" />
         </nav>
 
-        <DailyReading />
-
-        {verse && (
-          <section aria-labelledby="daily-verse" className="section-rule">
-            <p className="mb-1 text-xs font-bold tracking-widest text-gold">من الكتاب المقدس</p>
-            <h2 id="daily-verse" className="mb-4 text-2xl font-bold">
-              آية اليوم
-            </h2>
-            <Link
-              to="/bible/$book/$chapter"
-              params={{ book: String(verse.book), chapter: String(verse.chapter) }}
-              search={{ v: String(verse.verse) }}
-              className="mx-auto block max-w-3xl rounded-2xl border bg-card p-6 text-center shadow-soft transition-transform hover:-translate-y-0.5 hover:border-gold/60"
+        <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+          {verse ? (
+            <section
+              aria-labelledby="daily-verse"
+              className="flex flex-col justify-center rounded-2xl border bg-card p-6 shadow-soft"
             >
-              <p className="font-serif text-xl leading-loose sm:text-2xl">«{verse.text}»</p>
-              <p className="mt-3 text-sm font-bold text-gold">
-                {formatRef({ book: verse.book, chapter: verse.chapter, from: verse.verse })}
-              </p>
-            </Link>
-          </section>
-        )}
+              <p className="text-xs font-bold tracking-widest text-gold">من الكتاب المقدس</p>
+              <h2 id="daily-verse" className="mt-1 text-lg font-bold">
+                آية اليوم
+              </h2>
+              <Link
+                to="/bible/$book/$chapter"
+                params={{ book: String(verse.book), chapter: String(verse.chapter) }}
+                search={{ v: String(verse.verse) }}
+                className="mt-3 block hover:text-gold"
+              >
+                <p className="font-serif text-xl leading-loose">«{verse.text}»</p>
+                <p className="mt-2 text-sm font-bold text-gold">
+                  {formatRef({ book: verse.book, chapter: verse.chapter, from: verse.verse })}
+                </p>
+              </Link>
+            </section>
+          ) : null}
+          <DailyReading />
+        </div>
 
         <section>
-          <SectionTitle>الآباء</SectionTitle>
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <SectionTitle>الآباء</SectionTitle>
+            <Link to="/fathers" className="text-sm font-bold text-gold hover:underline">
+              عرض الكل
+            </Link>
+          </div>
           {data.fathers.length === 0 ? (
             <EmptyState>لم يُضف أي أب بعد.</EmptyState>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-5">
               {data.fathers.map((father) => (
-                <FatherCard key={father.id} father={father} />
+                <li key={father.id} className="w-36 shrink-0 snap-start sm:w-auto">
+                  <Link
+                    to="/fathers/$slug"
+                    params={{ slug: father.slug }}
+                    className="group flex h-full flex-col items-center gap-2 rounded-xl border bg-card p-4 text-center shadow-soft transition-transform hover:-translate-y-0.5 hover:border-gold/60"
+                  >
+                    <FatherAvatar name={father.name} imageUrl={father.imageUrl} className="w-20" />
+                    <span className="text-sm font-bold leading-snug group-hover:text-gold">
+                      {father.name}
+                    </span>
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </section>
       </div>
@@ -142,7 +158,7 @@ function LinkTile({
   title,
   detail,
 }: {
-  to: "/fathers" | "/quotes" | "/search";
+  to: "/fathers" | "/quotes" | "/search" | "/bible";
   icon: ReactNode;
   title: string;
   detail: string;
