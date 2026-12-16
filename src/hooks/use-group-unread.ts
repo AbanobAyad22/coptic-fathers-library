@@ -45,7 +45,7 @@ export function useGroupUnread(): { byGroup: Record<string, number>; total: numb
   useEffect(() => {
     if (!userId) return;
     const channel = supabase
-      .channel(`unread-${userId}`)
+      .channel(`unread-${userId}-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "group_posts" }, () => {
         void queryClient.invalidateQueries({ queryKey: [UNREAD_KEY] });
       })
