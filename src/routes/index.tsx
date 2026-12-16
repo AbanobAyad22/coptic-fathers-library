@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BookOpen } from "lucide-react";
+import { BookOpen, ChevronLeft } from "lucide-react";
 import type { CSSProperties } from "react";
 
 import { FatherAvatar } from "@/components/FatherAvatar";
@@ -127,30 +127,23 @@ function Index() {
           {data.fathers.length === 0 ? (
             <EmptyState>لم يُضف أي أب بعد.</EmptyState>
           ) : (
-            <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto scroll-smooth px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-5">
-              {data.fathers.map((father, i) => (
-                <li
-                  key={father.id}
-                  style={{ "--i": i } as CSSProperties}
-                  className="rise-in w-[34vw] max-w-36 shrink-0 snap-start sm:w-auto sm:max-w-none"
-                >
+            <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {data.fathers.slice(0, 6).map((father, i) => (
+                <li key={father.id} style={{ "--i": i } as CSSProperties} className="rise-in">
                   <Link
                     to="/fathers/$slug"
                     params={{ slug: father.slug }}
-                    className="group flex flex-col items-center gap-3 text-center active:scale-95"
+                    className="group flex items-center gap-3.5 rounded-2xl border border-border/60 bg-card p-3 shadow-soft transition-all active:scale-[0.98] hover:border-gold/60"
                   >
-                    <span className="w-full rounded-full bg-gradient-to-br from-gold via-gold/40 to-gold p-[3px] shadow-lg transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-xl">
-                      <span className="block rounded-full bg-background p-1">
-                        <FatherAvatar
-                          name={father.name}
-                          imageUrl={father.imageUrl}
-                          className="w-full border-0"
-                        />
-                      </span>
-                    </span>
-                    <span className="text-sm font-bold leading-snug group-hover:text-gold">
+                    <FatherAvatar
+                      name={father.name}
+                      imageUrl={father.imageUrl}
+                      className="size-14 shrink-0"
+                    />
+                    <span className="min-w-0 flex-1 text-[15px] font-bold leading-snug group-hover:text-gold">
                       {father.name}
                     </span>
+                    <ChevronLeft className="size-5 shrink-0 text-gold transition-transform group-hover:-translate-x-1" />
                   </Link>
                 </li>
               ))}
