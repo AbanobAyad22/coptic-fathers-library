@@ -164,7 +164,7 @@ function RootComponent() {
             تخطَّ إلى المحتوى
           </a>
           <SiteHeader />
-          <main id="main" tabIndex={-1} className="flex-1 pb-20 outline-none lg:pb-0">
+          <main id="main" tabIndex={-1} className="flex-1 outline-none">
             <Outlet />
           </main>
           <SiteFooter />
