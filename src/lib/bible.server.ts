@@ -117,9 +117,15 @@ export async function bibleAssistant(q: string): Promise<BibleAssistantReply> {
   const parsed = parseBibleQuery(q);
   if (!parsed) {
     // No "bible" keyword (a pasted quote or a rare word): still show verses when only a few match.
-    const { hits } = await searchBible(q);
-    if (hits.length > 0 && hits.length <= ASSISTANT_VERSES) {
-      return { kind: "search", ref: null, verses: hits, truncated: false };
+    const { hits, truncated } = await searchBible(q);
+    const short = q.split(/\s+/).filter(Boolean).length <= 2;
+    if (hits.length > 0 && (hits.length <= ASSISTANT_VERSES || short)) {
+      return {
+        kind: "search",
+        ref: null,
+        verses: hits.slice(0, ASSISTANT_VERSES),
+        truncated: truncated || hits.length > ASSISTANT_VERSES,
+      };
     }
     return { kind: "none", ref: null, verses: [], truncated: false };
   }
