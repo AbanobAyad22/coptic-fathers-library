@@ -48,28 +48,60 @@ function Toolbar({ editor }: { editor: Editor }) {
   const chain = () => editor.chain().focus();
   return (
     <div className="flex flex-wrap gap-0.5 border-b p-1">
-      <ToolButton label="عريض" active={editor.isActive("bold")} onClick={() => chain().toggleBold().run()}>
+      <ToolButton
+        label="عريض"
+        active={editor.isActive("bold")}
+        onClick={() => chain().toggleBold().run()}
+      >
         <Bold className="size-4" />
       </ToolButton>
-      <ToolButton label="مائل" active={editor.isActive("italic")} onClick={() => chain().toggleItalic().run()}>
+      <ToolButton
+        label="مائل"
+        active={editor.isActive("italic")}
+        onClick={() => chain().toggleItalic().run()}
+      >
         <Italic className="size-4" />
       </ToolButton>
-      <ToolButton label="تسطير" active={editor.isActive("underline")} onClick={() => chain().toggleUnderline().run()}>
+      <ToolButton
+        label="تسطير"
+        active={editor.isActive("underline")}
+        onClick={() => chain().toggleUnderline().run()}
+      >
         <Underline className="size-4" />
       </ToolButton>
-      <ToolButton label="عنوان رئيسي" active={editor.isActive("heading", { level: 2 })} onClick={() => chain().toggleHeading({ level: 2 }).run()}>
+      <ToolButton
+        label="عنوان رئيسي"
+        active={editor.isActive("heading", { level: 2 })}
+        onClick={() => chain().toggleHeading({ level: 2 }).run()}
+      >
         <Heading2 className="size-4" />
       </ToolButton>
-      <ToolButton label="عنوان فرعي" active={editor.isActive("heading", { level: 3 })} onClick={() => chain().toggleHeading({ level: 3 }).run()}>
+      <ToolButton
+        label="عنوان فرعي"
+        active={editor.isActive("heading", { level: 3 })}
+        onClick={() => chain().toggleHeading({ level: 3 }).run()}
+      >
         <Heading3 className="size-4" />
       </ToolButton>
-      <ToolButton label="قائمة نقطية" active={editor.isActive("bulletList")} onClick={() => chain().toggleBulletList().run()}>
+      <ToolButton
+        label="قائمة نقطية"
+        active={editor.isActive("bulletList")}
+        onClick={() => chain().toggleBulletList().run()}
+      >
         <List className="size-4" />
       </ToolButton>
-      <ToolButton label="قائمة مرقمة" active={editor.isActive("orderedList")} onClick={() => chain().toggleOrderedList().run()}>
+      <ToolButton
+        label="قائمة مرقمة"
+        active={editor.isActive("orderedList")}
+        onClick={() => chain().toggleOrderedList().run()}
+      >
         <ListOrdered className="size-4" />
       </ToolButton>
-      <ToolButton label="اقتباس" active={editor.isActive("blockquote")} onClick={() => chain().toggleBlockquote().run()}>
+      <ToolButton
+        label="اقتباس"
+        active={editor.isActive("blockquote")}
+        onClick={() => chain().toggleBlockquote().run()}
+      >
         <Quote className="size-4" />
       </ToolButton>
       <ToolButton label="تراجع" onClick={() => chain().undo().run()}>

@@ -4,11 +4,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { FatherCard } from "@/components/FatherCard";
 import { EmptyState, PageContainer, RouteError, RouteNotFound } from "@/components/PageStates";
 import { fathersWithCountsQuery } from "@/lib/queries";
+import { siteUrl } from "@/lib/site";
 
 const TITLE = "الآباء — مكتبة الآباء";
 const DESCRIPTION =
   "تعرّف على آباء الكنيسة القبطية المعاصرين في مكتبة الآباء، وتصفح كتب وعظات ومقالات وتأملات وأقوال كل أب.";
-const URL = "https://coptic-fathers-library.lovable.app/fathers";
+const URL = siteUrl("/fathers");
 
 export const Route = createFileRoute("/fathers/")({
   loader: async ({ context }) => {
@@ -43,8 +44,8 @@ function FathersPage() {
           <EmptyState>لم يُضف أي أب بعد.</EmptyState>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {fathers.map((father) => (
-              <FatherCard key={father.id} father={father} count={father.contentCount} />
+            {fathers.map((father, i) => (
+              <FatherCard key={father.id} father={father} count={father.contentCount} index={i} />
             ))}
           </div>
         )}

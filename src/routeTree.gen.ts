@@ -17,19 +17,34 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as QuotesRouteImport } from './routes/quotes'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SearchRouteImport } from './routes/search'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedCollectionsRouteImport } from './routes/_authenticated/collections'
 import { Route as AuthenticatedFavoritesRouteImport } from './routes/_authenticated/favorites'
+import { Route as AuthenticatedNotesRouteImport } from './routes/_authenticated/notes'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as BibleIndexRouteImport } from './routes/bible.index'
+import { Route as BibleMyRouteImport } from './routes/bible.my'
+import { Route as BiblePlanRouteImport } from './routes/bible.plan'
 import { Route as ContentIdRouteImport } from './routes/content.$id'
 import { Route as FathersIndexRouteImport } from './routes/fathers.index'
 import { Route as FathersSlugRouteImport } from './routes/fathers.$slug'
+import { Route as SongsIndexRouteImport } from './routes/songs.index'
+import { Route as SongsIdRouteImport } from './routes/songs.$id'
 import { Route as TopicsIndexRouteImport } from './routes/topics.index'
 import { Route as TopicsSlugRouteImport } from './routes/topics.$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminContentsRouteImport } from './routes/_authenticated/admin.contents'
+import { Route as AuthenticatedAdminEditorsRouteImport } from './routes/_authenticated/admin.editors'
 import { Route as AuthenticatedAdminMessagesRouteImport } from './routes/_authenticated/admin.messages'
+import { Route as AuthenticatedAdminStatsRouteImport } from './routes/_authenticated/admin.stats'
 import { Route as AuthenticatedAdminTopicsRouteImport } from './routes/_authenticated/admin.topics'
+import { Route as AuthenticatedGroupsIndexRouteImport } from './routes/_authenticated/groups.index'
+import { Route as AuthenticatedGroupsIdRouteImport } from './routes/_authenticated/groups.$id'
+import { Route as AuthenticatedJoinCodeRouteImport } from './routes/_authenticated/join.$code'
 import { Route as ApiImagesSplatRouteImport } from './routes/api/images/$'
+import { Route as BibleBookIndexRouteImport } from './routes/bible.$book.index'
+import { Route as BibleBookChapterRouteImport } from './routes/bible.$book.$chapter'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -70,20 +85,51 @@ const SearchRoute = SearchRouteImport.update({
   path: '/search',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCollectionsRoute =
+  AuthenticatedCollectionsRouteImport.update({
+    id: '/collections',
+    path: '/collections',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedFavoritesRoute = AuthenticatedFavoritesRouteImport.update({
   id: '/favorites',
   path: '/favorites',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedNotesRoute = AuthenticatedNotesRouteImport.update({
+  id: '/notes',
+  path: '/notes',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const BibleIndexRoute = BibleIndexRouteImport.update({
+  id: '/bible/',
+  path: '/bible/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BibleMyRoute = BibleMyRouteImport.update({
+  id: '/bible/my',
+  path: '/bible/my',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BiblePlanRoute = BiblePlanRouteImport.update({
+  id: '/bible/plan',
+  path: '/bible/plan',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ContentIdRoute = ContentIdRouteImport.update({
   id: '/content/$id',
@@ -98,6 +144,16 @@ const FathersIndexRoute = FathersIndexRouteImport.update({
 const FathersSlugRoute = FathersSlugRouteImport.update({
   id: '/fathers/$slug',
   path: '/fathers/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SongsIndexRoute = SongsIndexRouteImport.update({
+  id: '/songs/',
+  path: '/songs/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SongsIdRoute = SongsIdRouteImport.update({
+  id: '/songs/$id',
+  path: '/songs/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TopicsIndexRoute = TopicsIndexRouteImport.update({
@@ -121,21 +177,58 @@ const AuthenticatedAdminContentsRoute =
     path: '/contents',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminEditorsRoute =
+  AuthenticatedAdminEditorsRouteImport.update({
+    id: '/editors',
+    path: '/editors',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminMessagesRoute =
   AuthenticatedAdminMessagesRouteImport.update({
     id: '/messages',
     path: '/messages',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminStatsRoute = AuthenticatedAdminStatsRouteImport.update({
+  id: '/stats',
+  path: '/stats',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
 const AuthenticatedAdminTopicsRoute =
   AuthenticatedAdminTopicsRouteImport.update({
     id: '/topics',
     path: '/topics',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedGroupsIndexRoute =
+  AuthenticatedGroupsIndexRouteImport.update({
+    id: '/groups/',
+    path: '/groups/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedGroupsIdRoute = AuthenticatedGroupsIdRouteImport.update({
+  id: '/groups/$id',
+  path: '/groups/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedJoinCodeRoute = AuthenticatedJoinCodeRouteImport.update({
+  id: '/join/$code',
+  path: '/join/$code',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ApiImagesSplatRoute = ApiImagesSplatRouteImport.update({
   id: '/api/images/$',
   path: '/api/images/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BibleBookIndexRoute = BibleBookIndexRouteImport.update({
+  id: '/bible/$book/',
+  path: '/bible/$book/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BibleBookChapterRoute = BibleBookChapterRouteImport.update({
+  id: '/bible/$book/$chapter',
+  path: '/bible/$book/$chapter',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -147,19 +240,34 @@ export interface FileRoutesByFullPath {
   '/quotes': typeof QuotesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/collections': typeof AuthenticatedCollectionsRoute
   '/favorites': typeof AuthenticatedFavoritesRoute
+  '/notes': typeof AuthenticatedNotesRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/bible/my': typeof BibleMyRoute
+  '/bible/plan': typeof BiblePlanRoute
   '/content/$id': typeof ContentIdRoute
   '/fathers/$slug': typeof FathersSlugRoute
+  '/songs/$id': typeof SongsIdRoute
   '/topics/$slug': typeof TopicsSlugRoute
+  '/bible/': typeof BibleIndexRoute
   '/fathers/': typeof FathersIndexRoute
+  '/songs/': typeof SongsIndexRoute
   '/topics/': typeof TopicsIndexRoute
   '/admin/contents': typeof AuthenticatedAdminContentsRoute
+  '/admin/editors': typeof AuthenticatedAdminEditorsRoute
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
+  '/admin/stats': typeof AuthenticatedAdminStatsRoute
   '/admin/topics': typeof AuthenticatedAdminTopicsRoute
+  '/groups/$id': typeof AuthenticatedGroupsIdRoute
+  '/join/$code': typeof AuthenticatedJoinCodeRoute
   '/api/images/$': typeof ApiImagesSplatRoute
+  '/bible/$book/$chapter': typeof BibleBookChapterRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/groups/': typeof AuthenticatedGroupsIndexRoute
+  '/bible/$book/': typeof BibleBookIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -169,18 +277,33 @@ export interface FileRoutesByTo {
   '/quotes': typeof QuotesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/collections': typeof AuthenticatedCollectionsRoute
   '/favorites': typeof AuthenticatedFavoritesRoute
+  '/notes': typeof AuthenticatedNotesRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/bible/my': typeof BibleMyRoute
+  '/bible/plan': typeof BiblePlanRoute
   '/content/$id': typeof ContentIdRoute
   '/fathers/$slug': typeof FathersSlugRoute
+  '/songs/$id': typeof SongsIdRoute
   '/topics/$slug': typeof TopicsSlugRoute
+  '/bible': typeof BibleIndexRoute
   '/fathers': typeof FathersIndexRoute
+  '/songs': typeof SongsIndexRoute
   '/topics': typeof TopicsIndexRoute
   '/admin/contents': typeof AuthenticatedAdminContentsRoute
+  '/admin/editors': typeof AuthenticatedAdminEditorsRoute
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
+  '/admin/stats': typeof AuthenticatedAdminStatsRoute
   '/admin/topics': typeof AuthenticatedAdminTopicsRoute
+  '/groups/$id': typeof AuthenticatedGroupsIdRoute
+  '/join/$code': typeof AuthenticatedJoinCodeRoute
   '/api/images/$': typeof ApiImagesSplatRoute
+  '/bible/$book/$chapter': typeof BibleBookChapterRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
+  '/groups': typeof AuthenticatedGroupsIndexRoute
+  '/bible/$book': typeof BibleBookIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -192,19 +315,34 @@ export interface FileRoutesById {
   '/quotes': typeof QuotesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/_authenticated/collections': typeof AuthenticatedCollectionsRoute
   '/_authenticated/favorites': typeof AuthenticatedFavoritesRoute
+  '/_authenticated/notes': typeof AuthenticatedNotesRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/bible/my': typeof BibleMyRoute
+  '/bible/plan': typeof BiblePlanRoute
   '/content/$id': typeof ContentIdRoute
   '/fathers/$slug': typeof FathersSlugRoute
+  '/songs/$id': typeof SongsIdRoute
   '/topics/$slug': typeof TopicsSlugRoute
+  '/bible/': typeof BibleIndexRoute
   '/fathers/': typeof FathersIndexRoute
+  '/songs/': typeof SongsIndexRoute
   '/topics/': typeof TopicsIndexRoute
   '/_authenticated/admin/contents': typeof AuthenticatedAdminContentsRoute
+  '/_authenticated/admin/editors': typeof AuthenticatedAdminEditorsRoute
   '/_authenticated/admin/messages': typeof AuthenticatedAdminMessagesRoute
+  '/_authenticated/admin/stats': typeof AuthenticatedAdminStatsRoute
   '/_authenticated/admin/topics': typeof AuthenticatedAdminTopicsRoute
+  '/_authenticated/groups/$id': typeof AuthenticatedGroupsIdRoute
+  '/_authenticated/join/$code': typeof AuthenticatedJoinCodeRoute
   '/api/images/$': typeof ApiImagesSplatRoute
+  '/bible/$book/$chapter': typeof BibleBookChapterRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/groups/': typeof AuthenticatedGroupsIndexRoute
+  '/bible/$book/': typeof BibleBookIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -216,19 +354,34 @@ export interface FileRouteTypes {
     | '/quotes'
     | '/reset-password'
     | '/search'
+    | '/sitemap.xml'
     | '/admin'
+    | '/collections'
     | '/favorites'
+    | '/notes'
     | '/profile'
+    | '/bible/my'
+    | '/bible/plan'
     | '/content/$id'
     | '/fathers/$slug'
+    | '/songs/$id'
     | '/topics/$slug'
+    | '/bible/'
     | '/fathers/'
+    | '/songs/'
     | '/topics/'
     | '/admin/contents'
+    | '/admin/editors'
     | '/admin/messages'
+    | '/admin/stats'
     | '/admin/topics'
+    | '/groups/$id'
+    | '/join/$code'
     | '/api/images/$'
+    | '/bible/$book/$chapter'
     | '/admin/'
+    | '/groups/'
+    | '/bible/$book/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -238,18 +391,33 @@ export interface FileRouteTypes {
     | '/quotes'
     | '/reset-password'
     | '/search'
+    | '/sitemap.xml'
+    | '/collections'
     | '/favorites'
+    | '/notes'
     | '/profile'
+    | '/bible/my'
+    | '/bible/plan'
     | '/content/$id'
     | '/fathers/$slug'
+    | '/songs/$id'
     | '/topics/$slug'
+    | '/bible'
     | '/fathers'
+    | '/songs'
     | '/topics'
     | '/admin/contents'
+    | '/admin/editors'
     | '/admin/messages'
+    | '/admin/stats'
     | '/admin/topics'
+    | '/groups/$id'
+    | '/join/$code'
     | '/api/images/$'
+    | '/bible/$book/$chapter'
     | '/admin'
+    | '/groups'
+    | '/bible/$book'
   id:
     | '__root__'
     | '/'
@@ -260,19 +428,34 @@ export interface FileRouteTypes {
     | '/quotes'
     | '/reset-password'
     | '/search'
+    | '/sitemap.xml'
     | '/_authenticated/admin'
+    | '/_authenticated/collections'
     | '/_authenticated/favorites'
+    | '/_authenticated/notes'
     | '/_authenticated/profile'
+    | '/bible/my'
+    | '/bible/plan'
     | '/content/$id'
     | '/fathers/$slug'
+    | '/songs/$id'
     | '/topics/$slug'
+    | '/bible/'
     | '/fathers/'
+    | '/songs/'
     | '/topics/'
     | '/_authenticated/admin/contents'
+    | '/_authenticated/admin/editors'
     | '/_authenticated/admin/messages'
+    | '/_authenticated/admin/stats'
     | '/_authenticated/admin/topics'
+    | '/_authenticated/groups/$id'
+    | '/_authenticated/join/$code'
     | '/api/images/$'
+    | '/bible/$book/$chapter'
     | '/_authenticated/admin/'
+    | '/_authenticated/groups/'
+    | '/bible/$book/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -284,12 +467,20 @@ export interface RootRouteChildren {
   QuotesRoute: typeof QuotesRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SearchRoute: typeof SearchRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  BibleMyRoute: typeof BibleMyRoute
+  BiblePlanRoute: typeof BiblePlanRoute
   ContentIdRoute: typeof ContentIdRoute
   FathersSlugRoute: typeof FathersSlugRoute
+  SongsIdRoute: typeof SongsIdRoute
   TopicsSlugRoute: typeof TopicsSlugRoute
+  BibleIndexRoute: typeof BibleIndexRoute
   FathersIndexRoute: typeof FathersIndexRoute
+  SongsIndexRoute: typeof SongsIndexRoute
   TopicsIndexRoute: typeof TopicsIndexRoute
   ApiImagesSplatRoute: typeof ApiImagesSplatRoute
+  BibleBookChapterRoute: typeof BibleBookChapterRoute
+  BibleBookIndexRoute: typeof BibleBookIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -350,11 +541,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SearchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin': {
       id: '/_authenticated/admin'
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/collections': {
+      id: '/_authenticated/collections'
+      path: '/collections'
+      fullPath: '/collections'
+      preLoaderRoute: typeof AuthenticatedCollectionsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/favorites': {
@@ -364,12 +569,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFavoritesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/notes': {
+      id: '/_authenticated/notes'
+      path: '/notes'
+      fullPath: '/notes'
+      preLoaderRoute: typeof AuthenticatedNotesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/profile': {
       id: '/_authenticated/profile'
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof AuthenticatedProfileRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/bible/': {
+      id: '/bible/'
+      path: '/bible'
+      fullPath: '/bible/'
+      preLoaderRoute: typeof BibleIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bible/my': {
+      id: '/bible/my'
+      path: '/bible/my'
+      fullPath: '/bible/my'
+      preLoaderRoute: typeof BibleMyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bible/plan': {
+      id: '/bible/plan'
+      path: '/bible/plan'
+      fullPath: '/bible/plan'
+      preLoaderRoute: typeof BiblePlanRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/content/$id': {
       id: '/content/$id'
@@ -390,6 +623,20 @@ declare module '@tanstack/react-router' {
       path: '/fathers/$slug'
       fullPath: '/fathers/$slug'
       preLoaderRoute: typeof FathersSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/songs/': {
+      id: '/songs/'
+      path: '/songs'
+      fullPath: '/songs/'
+      preLoaderRoute: typeof SongsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/songs/$id': {
+      id: '/songs/$id'
+      path: '/songs/$id'
+      fullPath: '/songs/$id'
+      preLoaderRoute: typeof SongsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/topics/': {
@@ -420,11 +667,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminContentsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/editors': {
+      id: '/_authenticated/admin/editors'
+      path: '/editors'
+      fullPath: '/admin/editors'
+      preLoaderRoute: typeof AuthenticatedAdminEditorsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/messages': {
       id: '/_authenticated/admin/messages'
       path: '/messages'
       fullPath: '/admin/messages'
       preLoaderRoute: typeof AuthenticatedAdminMessagesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/stats': {
+      id: '/_authenticated/admin/stats'
+      path: '/stats'
+      fullPath: '/admin/stats'
+      preLoaderRoute: typeof AuthenticatedAdminStatsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/topics': {
@@ -434,6 +695,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminTopicsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/groups/': {
+      id: '/_authenticated/groups/'
+      path: '/groups'
+      fullPath: '/groups/'
+      preLoaderRoute: typeof AuthenticatedGroupsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/groups/$id': {
+      id: '/_authenticated/groups/$id'
+      path: '/groups/$id'
+      fullPath: '/groups/$id'
+      preLoaderRoute: typeof AuthenticatedGroupsIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/join/$code': {
+      id: '/_authenticated/join/$code'
+      path: '/join/$code'
+      fullPath: '/join/$code'
+      preLoaderRoute: typeof AuthenticatedJoinCodeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/images/$': {
       id: '/api/images/$'
       path: '/api/images/$'
@@ -441,19 +723,37 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiImagesSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bible/$book/': {
+      id: '/bible/$book/'
+      path: '/bible/$book'
+      fullPath: '/bible/$book/'
+      preLoaderRoute: typeof BibleBookIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bible/$book/$chapter': {
+      id: '/bible/$book/$chapter'
+      path: '/bible/$book/$chapter'
+      fullPath: '/bible/$book/$chapter'
+      preLoaderRoute: typeof BibleBookChapterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminContentsRoute: typeof AuthenticatedAdminContentsRoute
+  AuthenticatedAdminEditorsRoute: typeof AuthenticatedAdminEditorsRoute
   AuthenticatedAdminMessagesRoute: typeof AuthenticatedAdminMessagesRoute
+  AuthenticatedAdminStatsRoute: typeof AuthenticatedAdminStatsRoute
   AuthenticatedAdminTopicsRoute: typeof AuthenticatedAdminTopicsRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminContentsRoute: AuthenticatedAdminContentsRoute,
+  AuthenticatedAdminEditorsRoute: AuthenticatedAdminEditorsRoute,
   AuthenticatedAdminMessagesRoute: AuthenticatedAdminMessagesRoute,
+  AuthenticatedAdminStatsRoute: AuthenticatedAdminStatsRoute,
   AuthenticatedAdminTopicsRoute: AuthenticatedAdminTopicsRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
 }
@@ -463,14 +763,24 @@ const AuthenticatedAdminRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
+  AuthenticatedCollectionsRoute: typeof AuthenticatedCollectionsRoute
   AuthenticatedFavoritesRoute: typeof AuthenticatedFavoritesRoute
+  AuthenticatedNotesRoute: typeof AuthenticatedNotesRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedGroupsIdRoute: typeof AuthenticatedGroupsIdRoute
+  AuthenticatedJoinCodeRoute: typeof AuthenticatedJoinCodeRoute
+  AuthenticatedGroupsIndexRoute: typeof AuthenticatedGroupsIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
+  AuthenticatedCollectionsRoute: AuthenticatedCollectionsRoute,
   AuthenticatedFavoritesRoute: AuthenticatedFavoritesRoute,
+  AuthenticatedNotesRoute: AuthenticatedNotesRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedGroupsIdRoute: AuthenticatedGroupsIdRoute,
+  AuthenticatedJoinCodeRoute: AuthenticatedJoinCodeRoute,
+  AuthenticatedGroupsIndexRoute: AuthenticatedGroupsIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -485,12 +795,20 @@ const rootRouteChildren: RootRouteChildren = {
   QuotesRoute: QuotesRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SearchRoute: SearchRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  BibleMyRoute: BibleMyRoute,
+  BiblePlanRoute: BiblePlanRoute,
   ContentIdRoute: ContentIdRoute,
   FathersSlugRoute: FathersSlugRoute,
+  SongsIdRoute: SongsIdRoute,
   TopicsSlugRoute: TopicsSlugRoute,
+  BibleIndexRoute: BibleIndexRoute,
   FathersIndexRoute: FathersIndexRoute,
+  SongsIndexRoute: SongsIndexRoute,
   TopicsIndexRoute: TopicsIndexRoute,
   ApiImagesSplatRoute: ApiImagesSplatRoute,
+  BibleBookChapterRoute: BibleBookChapterRoute,
+  BibleBookIndexRoute: BibleBookIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

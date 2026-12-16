@@ -196,30 +196,60 @@ function AdminFathers() {
             <form onSubmit={submit} className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
                 <Label htmlFor="f-name">الاسم</Label>
-                <Input id="f-name" value={form.name} onChange={(e) => set({ name: e.target.value })} required />
+                <Input
+                  id="f-name"
+                  value={form.name}
+                  onChange={(e) => set({ name: e.target.value })}
+                  required
+                />
               </div>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="f-slug">الرابط المختصر (بالإنجليزية، مثل: pope-kyrillos)</Label>
-                <Input id="f-slug" dir="ltr" value={form.slug} onChange={(e) => set({ slug: e.target.value })} required />
+                <Input
+                  id="f-slug"
+                  dir="ltr"
+                  value={form.slug}
+                  onChange={(e) => set({ slug: e.target.value })}
+                  required
+                />
               </div>
               <div className="grid grid-cols-3 gap-3">
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="f-birth">سنة الميلاد</Label>
-                  <Input id="f-birth" type="number" value={form.birthYear} onChange={(e) => set({ birthYear: e.target.value })} />
+                  <Input
+                    id="f-birth"
+                    type="number"
+                    value={form.birthYear}
+                    onChange={(e) => set({ birthYear: e.target.value })}
+                  />
                 </div>
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="f-repose">سنة النياحة</Label>
-                  <Input id="f-repose" type="number" value={form.reposeYear} onChange={(e) => set({ reposeYear: e.target.value })} />
+                  <Input
+                    id="f-repose"
+                    type="number"
+                    value={form.reposeYear}
+                    onChange={(e) => set({ reposeYear: e.target.value })}
+                  />
                 </div>
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="f-order">الترتيب</Label>
-                  <Input id="f-order" type="number" value={form.sortOrder} onChange={(e) => set({ sortOrder: e.target.value })} />
+                  <Input
+                    id="f-order"
+                    type="number"
+                    value={form.sortOrder}
+                    onChange={(e) => set({ sortOrder: e.target.value })}
+                  />
                 </div>
               </div>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="f-image">الصورة</Label>
                 <div className="flex items-center gap-3">
-                  <FatherAvatar name={form.name} imageUrl={form.imageUrl || null} className="w-14" />
+                  <FatherAvatar
+                    name={form.name}
+                    imageUrl={form.imageUrl || null}
+                    className="w-14"
+                  />
                   <Input
                     id="f-image"
                     type="file"
@@ -229,14 +259,25 @@ function AdminFathers() {
                   />
                 </div>
                 {form.imageUrl && (
-                  <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => set({ imageUrl: "" })}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="self-start"
+                    onClick={() => set({ imageUrl: "" })}
+                  >
                     إزالة الصورة
                   </Button>
                 )}
               </div>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="f-bio">النبذة</Label>
-                <Textarea id="f-bio" rows={3} value={form.bio} onChange={(e) => set({ bio: e.target.value })} />
+                <Textarea
+                  id="f-bio"
+                  rows={3}
+                  value={form.bio}
+                  onChange={(e) => set({ bio: e.target.value })}
+                />
               </div>
               <div className="flex flex-col gap-2">
                 <Label>قصة حياته</Label>

@@ -4,6 +4,7 @@ import { FilterXSS } from "xss";
 import type { Database } from "@/integrations/supabase/types";
 import {
   isContentType,
+  type AssistantReplyDTO,
   type ContentDetailDTO,
   type ContentItemDTO,
   type FatherDTO,
@@ -13,8 +14,10 @@ import {
   type TopicDTO,
   type TopicWithCountDTO,
 } from "./content-types";
-import { toItem, type ContentRow } from "./content-mapper";
+import { toItem, htmlToText, type ContentRow } from "./content-mapper";
 import { cairoDateString, pickDailyIndex } from "./daily-quote";
+import { normalizeArabicQuery, toLikePattern } from "./arabic-search";
+import { foldArabic, nameWords, parseIntent, scoreText, stripArticle } from "./assistant-intent";
 
 export function publicDb() {
   const url = process.env["SUPABASE_URL"];
@@ -39,8 +42,22 @@ let filter: FilterXSS | undefined;
 export function sanitizeHtml(html: string): string {
   filter ??= new FilterXSS({
     whiteList: {
-      p: [], br: [], strong: [], b: [], em: [], i: [], u: [], s: [],
-      h2: [], h3: [], h4: [], blockquote: [], ul: [], ol: [], li: [], hr: [],
+      p: [],
+      br: [],
+      strong: [],
+      b: [],
+      em: [],
+      i: [],
+      u: [],
+      s: [],
+      h2: [],
+      h3: [],
+      h4: [],
+      blockquote: [],
+      ul: [],
+      ol: [],
+      li: [],
+      hr: [],
       a: ["href", "target", "rel"],
     },
     stripIgnoreTag: true,
@@ -174,15 +191,22 @@ export async function getContent(id: string): Promise<ContentDetailDTO | null> {
   return { ...toItem(row), html: sanitizeHtml(row.body) };
 }
 
-export type SearchInput = { q: string; father: string; type: string; topic: string };
+export type SearchInput = {
+  q: string;
+  father: string;
+  type: string;
+  topic: string;
+  limit?: number | undefined;
+};
 
 export async function searchContents(input: SearchInput): Promise<ContentItemDTO[]> {
+  const limit = Math.min(Math.max(input.limit ?? 60, 1), 240);
   let query = publicDb()
     .from("contents")
     .select(contentSelect(input.topic !== ""))
     .order("created_at", { ascending: false })
-    .limit(60);
-  const q = input.q.replace(/["\\%_*(),]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100);
+    .limit(limit);
+  const q = toLikePattern(normalizeArabicQuery(input.q));
   if (q) query = query.or(`title.ilike."%${q}%",body.ilike."%${q}%"`);
   if (input.father) query = query.eq("father.slug", input.father);
   if (input.topic) query = query.eq("topic.slug", input.topic);
@@ -213,4 +237,116 @@ export async function getHome(): Promise<HomeDTO> {
     if (first) dailyQuote = toItem(first);
   }
   return { fathers, latest: rows(latestRes.data).map(toItem), dailyQuote };
+}
+
+export type AssistantInput = {
+  q: string;
+  recent: { id: string; fatherSlug: string }[];
+};
+
+export async function assistantReply(input: AssistantInput): Promise<AssistantReplyDTO> {
+  const intent = parseIntent(input.q);
+  const [fathers, topics] = await Promise.all([listFathers(), listTopics()]);
+
+  const matchedFathers = fathers.filter((f) =>
+    nameWords(f.name).some((w) => intent.tokens.includes(w)),
+  );
+  const matchedTopic = topics.find((t) => {
+    const name = stripArticle(foldArabic(t.name));
+    return intent.tokens.some((w) => stripArticle(w) === name);
+  });
+  const consumed = new Set([
+    ...matchedFathers.flatMap((f) => nameWords(f.name)),
+    ...(matchedTopic ? [stripArticle(foldArabic(matchedTopic.name))] : []),
+  ]);
+  const keywords = intent.tokens.filter((w) => !consumed.has(w) && !consumed.has(stripArticle(w)));
+
+  const db = publicDb();
+  const hasFilter = intent.type !== null || matchedFathers.length > 0 || !!matchedTopic;
+  const wantsSearch = !intent.wantsRecent && (keywords.length > 0 || hasFilter);
+
+  async function run(opts: {
+    withType: boolean;
+    withKeywords: boolean;
+  }): Promise<ContentItemDTO[]> {
+    let query = db
+      .from("contents")
+      .select(contentSelect(!!matchedTopic))
+      .order("created_at", { ascending: false })
+      .limit(60);
+    if (matchedFathers.length > 0)
+      query = query.in(
+        "father.slug",
+        matchedFathers.map((f) => f.slug),
+      );
+    if (matchedTopic) query = query.eq("topic.slug", matchedTopic.slug);
+    if (opts.withType && intent.type) query = query.eq("type", intent.type);
+    if (opts.withKeywords && keywords.length > 0) {
+      const clauses = keywords.map((w) => {
+        const p = toLikePattern(normalizeArabicQuery(stripArticle(w)));
+        return `title.ilike."%${p}%",body.ilike."%${p}%"`;
+      });
+      query = query.or(clauses.join(","));
+    }
+    const { data, error } = await query;
+    if (error) throw new Error(error.message);
+    return rows(data)
+      .map((row) => ({ row, score: scoreText(keywords, row.title, htmlToText(row.body)) }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 6)
+      .map(({ row }) => toItem(row));
+  }
+
+  let items: ContentItemDTO[] = [];
+  let relaxed = false;
+  if (wantsSearch) {
+    items = await run({ withType: true, withKeywords: true });
+    if (items.length === 0 && hasFilter) {
+      items = await run({ withType: false, withKeywords: false });
+      relaxed = items.length > 0;
+    }
+  }
+
+  const seen = new Set([...input.recent.map((r) => r.id), ...items.map((i) => i.id)]);
+  const favouriteFathers = [
+    ...new Set(input.recent.map((r) => r.fatherSlug).filter(Boolean)),
+  ].slice(0, 3);
+  let suggestions: ContentItemDTO[] = [];
+  if (favouriteFathers.length > 0) {
+    const { data } = await db
+      .from("contents")
+      .select(contentSelect())
+      .in("father.slug", favouriteFathers)
+      .order("created_at", { ascending: false })
+      .limit(20);
+    suggestions = rows(data)
+      .filter((r) => !seen.has(r.id))
+      .slice(0, 4)
+      .map(toItem);
+  }
+  if (suggestions.length < 4) {
+    const { data } = await db
+      .from("contents")
+      .select(contentSelect())
+      .order("created_at", { ascending: false })
+      .limit(20);
+    const have = new Set([...seen, ...suggestions.map((s) => s.id)]);
+    suggestions = [
+      ...suggestions,
+      ...rows(data)
+        .filter((r) => !have.has(r.id))
+        .slice(0, 4 - suggestions.length)
+        .map(toItem),
+    ];
+  }
+
+  return {
+    items,
+    relaxed,
+    suggestions,
+    fatherName: matchedFathers.length > 0 ? matchedFathers.map((f) => f.name).join("، ") : null,
+    topicName: matchedTopic?.name ?? null,
+    type: intent.type,
+    wantsRecent: intent.wantsRecent,
+  };
 }

@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/use-auth";
+import { useGroupUnread } from "@/hooks/use-group-unread";
 import { useReadingPrefs } from "@/hooks/use-reading-prefs";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -22,22 +23,19 @@ const NAV = [
   { to: "/fathers", label: "الآباء", exact: false },
   { to: "/topics", label: "المواضيع", exact: false },
   { to: "/quotes", label: "الأقوال", exact: false },
+  { to: "/bible", label: "الكتاب المقدس", exact: false },
+  { to: "/songs", label: "الترانيم", exact: false },
   { to: "/search", label: "البحث", exact: false },
   { to: "/favorites", label: "المفضلة", exact: false },
 ] as const;
 
 function Logo() {
-  return (
-    <span className="flex size-8 items-center justify-center rounded-lg bg-primary" aria-hidden>
-      <svg viewBox="0 0 64 64" className="size-5 fill-gold dark:fill-primary-foreground">
-        <path d="M28 8h8v16h16v8H36v24h-8V32H12v-8h16z" />
-      </svg>
-    </span>
-  );
+  return <img src="/logo-mark.svg" alt="" className="size-14 shrink-0" />;
 }
 
 export function SiteHeader() {
   const { user, isAdmin } = useAuth();
+  const unread = useGroupUnread();
   const prefs = useReadingPrefs();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -52,7 +50,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-5xl items-center gap-1 px-3">
+      <div className="mx-auto flex h-16 max-w-5xl items-center gap-1 px-3">
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" className="lg:hidden" aria-label="القائمة">
@@ -88,9 +86,13 @@ export function SiteHeader() {
           </SheetContent>
         </Sheet>
 
-        <Link to="/" className="flex min-w-0 items-center gap-2 font-bold">
+        <Link
+          to="/"
+          aria-label="مكتبة الآباء — أنا هو نور العالم"
+          className="flex min-w-0 items-center gap-2.5 font-bold text-foreground"
+        >
           <Logo />
-          <span className="truncate text-lg">مكتبة الآباء</span>
+          <span className="truncate text-xl">مكتبة الآباء</span>
         </Link>
 
         <nav aria-label="القائمة الرئيسية" className="mr-6 hidden items-center gap-1 lg:flex">
@@ -98,7 +100,7 @@ export function SiteHeader() {
             <Link
               key={item.to}
               to={item.to}
-              className="border-b-2 border-transparent px-3 py-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground data-[status=active]:border-gold data-[status=active]:text-foreground"
+              className="whitespace-nowrap border-b-2 border-transparent px-3 py-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground data-[status=active]:border-gold data-[status=active]:text-foreground"
               activeOptions={{ exact: item.exact, includeSearch: false }}
             >
               {item.label}
@@ -137,8 +139,11 @@ export function SiteHeader() {
           {user ? (
             <DropdownMenu dir="rtl">
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="حسابي">
+                <Button variant="ghost" size="icon" aria-label="حسابي" className="relative">
                   <User className="size-5" />
+                  {unread.total > 0 && (
+                    <span className="absolute end-1.5 top-1.5 size-2.5 rounded-full bg-[#25D366] ring-2 ring-background" />
+                  )}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-52">
@@ -148,6 +153,22 @@ export function SiteHeader() {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                   <Link to="/favorites">المفضلة</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/collections">مجموعاتي</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/notes">ملاحظاتي</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/groups" className="flex w-full items-center justify-between">
+                    القراءة الجماعية
+                    {unread.total > 0 && (
+                      <span className="rounded-full bg-[#25D366] px-1.5 text-xs font-bold text-white">
+                        {unread.total}
+                      </span>
+                    )}
+                  </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link to="/profile">الملف الشخصي</Link>

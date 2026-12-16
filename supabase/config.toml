@@ -1,1 +1,17 @@
 project_id = "svgsaqncpukldwtnjgue"
+
+[auth]
+site_url = "http://localhost:8081"
+additional_redirect_urls = ["http://localhost:8081", "http://127.0.0.1:8081"]
+
+# Set enabled = true and fill GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET / FACEBOOK_APP_ID / FACEBOOK_APP_SECRET in
+# supabase/.env to try social login locally; hosted projects set these in the Supabase dashboard.
+[auth.external.google]
+enabled = false  # set to true after filling the keys
+client_id = "env(GOOGLE_CLIENT_ID)"
+secret = "env(GOOGLE_CLIENT_SECRET)"
+
+[auth.external.facebook]
+enabled = false  # set to true after filling the keys
+client_id = "env(FACEBOOK_APP_ID)"
+secret = "env(FACEBOOK_APP_SECRET)"

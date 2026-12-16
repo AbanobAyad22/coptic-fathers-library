@@ -1,0 +1,408 @@
+import { Bookmark, Copy, Eraser, ImageDown, Share2, StickyNote, Type, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+
+import {
+  FONT_SIZES,
+  HIGHLIGHT_COLORS,
+  setHighlight,
+  setLastRead,
+  setNote,
+  setSettings,
+  toggleBookmarks,
+  useBibleState,
+  verseKey,
+  type HighlightColor,
+  type ReaderTheme,
+} from "@/lib/bible-store";
+import { formatRef } from "@/lib/bible-books";
+import { renderQuoteImage } from "@/lib/quote-image";
+
+const HIGHLIGHT_BG: Record<HighlightColor, string> = {
+  yellow: "bg-yellow-300/45",
+  green: "bg-green-400/35",
+  blue: "bg-sky-400/35",
+  pink: "bg-pink-400/35",
+};
+
+const SWATCH: Record<HighlightColor, string> = {
+  yellow: "bg-yellow-300",
+  green: "bg-green-400",
+  blue: "bg-sky-400",
+  pink: "bg-pink-400",
+};
+
+const COLOR_LABEL: Record<HighlightColor, string> = {
+  yellow: "أصفر",
+  green: "أخضر",
+  blue: "أزرق",
+  pink: "وردي",
+};
+
+const THEMES: { id: ReaderTheme; label: string; box: string }[] = [
+  { id: "default", label: "عادي", box: "" },
+  { id: "sepia", label: "ورقي", box: "border-[#e0d3b3] bg-[#f4ecd8] text-[#3b2f1e]" },
+  { id: "night", label: "ليلي", box: "border-zinc-700 bg-zinc-900 text-zinc-100" },
+];
+
+function contiguousRange(verses: number[]): string {
+  const sorted = [...verses].sort((a, b) => a - b);
+  const first = sorted[0];
+  const last = sorted[sorted.length - 1];
+  return first === last ? `${first}` : `${first}-${last}`;
+}
+
+export function BibleReader({
+  book,
+  chapter,
+  verses,
+  range,
+}: {
+  book: number;
+  chapter: number;
+  verses: string[];
+  range: { from: number; to: number } | null;
+}) {
+  const state = useBibleState();
+  const [selected, setSelected] = useState<number[]>([]);
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [noteText, setNoteText] = useState("");
+  const [showSettings, setShowSettings] = useState(false);
+  const [message, setMessage] = useState("");
+  const rangeRef = useRef<HTMLLIElement | null>(null);
+
+  useEffect(() => {
+    setLastRead(book, chapter);
+    setSelected([]);
+    setNoteOpen(false);
+  }, [book, chapter]);
+
+  useEffect(() => {
+    if (range) rangeRef.current?.scrollIntoView({ block: "center" });
+  }, [range, book, chapter]);
+
+  useEffect(() => {
+    if (!message) return;
+    const t = setTimeout(() => setMessage(""), 2000);
+    return () => clearTimeout(t);
+  }, [message]);
+
+  const keys = useMemo(
+    () => selected.map((v) => verseKey(book, chapter, v)),
+    [selected, book, chapter],
+  );
+  const first = selected.length ? Math.min(...selected) : null;
+  const allBookmarked = keys.length > 0 && keys.every((k) => state.bookmarks.includes(k));
+  const theme = THEMES.find((t) => t.id === state.settings.theme) ?? THEMES[0]!;
+
+  function toggle(verse: number) {
+    setNoteOpen(false);
+    setSelected((s) => (s.includes(verse) ? s.filter((v) => v !== verse) : [...s, verse]));
+  }
+
+  function selectionText() {
+    const sorted = [...selected].sort((a, b) => a - b);
+    const body = sorted.map((v) => verses[v - 1]).join(" ");
+    const ref = formatRef({ book, chapter, from: sorted[0], to: sorted[sorted.length - 1] });
+    const url = `${window.location.origin}/bible/${book}/${chapter}?v=${contiguousRange(selected)}`;
+    return { text: `«${body}»\n— ${ref}\n${url}`, ref, url };
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(selectionText().text);
+      setMessage("تم النسخ");
+    } catch {
+      setMessage("تعذّر النسخ");
+    }
+  }
+
+  async function share() {
+    const { text, ref, url } = selectionText();
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: ref, text: text.replace(`\n${url}`, ""), url });
+      } catch {
+        // user dismissed the share sheet
+      }
+      return;
+    }
+    await copy();
+  }
+
+  async function shareImage() {
+    const { ref } = selectionText();
+    const sorted = [...selected].sort((a, b) => a - b);
+    try {
+      const blob = await renderQuoteImage({
+        text: sorted.map((v) => verses[v - 1]).join(" "),
+        fatherName: ref,
+        source: "الكتاب المقدس — ترجمة فان دايك",
+      });
+      const file = new File([blob], "verse.png", { type: "image/png" });
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: ref });
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "verse.png";
+        a.click();
+        URL.revokeObjectURL(url);
+        setMessage("تم تنزيل الصورة");
+      }
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        setMessage("تعذر إنشاء الصورة");
+      }
+    }
+  }
+
+  function openNote() {
+    if (first === null) return;
+    setNoteText(state.notes[verseKey(book, chapter, first)] ?? "");
+    setNoteOpen(true);
+  }
+
+  function saveNote() {
+    if (first === null) return;
+    setNote(verseKey(book, chapter, first), noteText);
+    setNoteOpen(false);
+    setSelected([]);
+  }
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => setShowSettings((v) => !v)}
+          aria-expanded={showSettings}
+          className="inline-flex min-h-10 items-center gap-2 rounded-lg border bg-card px-3 text-sm font-semibold hover:border-gold"
+        >
+          <Type className="size-4" aria-hidden /> إعدادات القراءة
+        </button>
+        <p className="text-xs text-muted-foreground">
+          اضغط على آية لتحديدها وتلوينها أو إضافة ملاحظة
+        </p>
+      </div>
+
+      {showSettings && (
+        <div className="mt-3 flex flex-wrap items-center gap-4 rounded-xl border bg-card p-3">
+          <div className="flex items-center gap-2" role="group" aria-label="حجم الخط">
+            <span className="text-sm font-semibold">الخط</span>
+            {[-1, 1].map((d) => {
+              const i = FONT_SIZES.indexOf(state.settings.size);
+              const target = FONT_SIZES[i + d];
+              return (
+                <button
+                  key={d}
+                  type="button"
+                  disabled={target === undefined}
+                  onClick={() => target && setSettings({ size: target })}
+                  aria-label={d > 0 ? "تكبير الخط" : "تصغير الخط"}
+                  className="size-9 rounded-lg border text-base font-bold hover:border-gold disabled:opacity-40"
+                >
+                  {d > 0 ? "أ+" : "أ-"}
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex items-center gap-2" role="group" aria-label="نمط القراءة">
+            <span className="text-sm font-semibold">النمط</span>
+            {THEMES.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                aria-pressed={state.settings.theme === t.id}
+                onClick={() => setSettings({ theme: t.id })}
+                className={`min-h-9 rounded-lg border px-3 text-sm font-semibold ${t.box} ${
+                  state.settings.theme === t.id ? "ring-2 ring-gold" : ""
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <ol
+        className={`mt-5 space-y-1 rounded-2xl border p-4 font-serif leading-loose sm:p-6 ${theme.box}`}
+        style={{ fontSize: state.settings.size }}
+      >
+        {verses.map((text, i) => {
+          const n = i + 1;
+          const key = verseKey(book, chapter, n);
+          const color = state.highlights[key];
+          const note = state.notes[key];
+          const inRange = range && n >= range.from && n <= range.to;
+          const isSelected = selected.includes(n);
+          return (
+            <li
+              key={n}
+              id={`v${n}`}
+              ref={range && n === range.from ? rangeRef : undefined}
+              className="scroll-mt-24"
+            >
+              <button
+                type="button"
+                onClick={() => toggle(n)}
+                aria-pressed={isSelected}
+                className={`w-full rounded-md px-2 py-0.5 text-start transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
+                  color ? HIGHLIGHT_BG[color] : ""
+                } ${isSelected ? "outline outline-2 outline-gold" : "hover:bg-gold/10"} ${
+                  inRange ? "ring-2 ring-gold/70" : ""
+                }`}
+              >
+                <sup
+                  className={`ms-1 font-sans text-xs font-bold ${state.settings.theme === "night" ? "text-gold" : "text-[#7a5c14] dark:text-gold"}`}
+                >
+                  {n}
+                </sup>{" "}
+                {text}
+                {state.bookmarks.includes(key) && (
+                  <Bookmark className="ms-1 inline size-4 fill-gold text-gold" aria-label="علامة" />
+                )}
+              </button>
+              {note && (
+                <p className="mx-2 mt-1 flex gap-2 rounded-md border-s-4 border-gold/60 bg-gold/10 px-3 py-1 font-sans text-sm leading-relaxed">
+                  <StickyNote className="mt-1 size-4 shrink-0 text-gold" aria-hidden />
+                  {note}
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+
+      {selected.length > 0 && (
+        <div
+          role="toolbar"
+          aria-label="أدوات الآيات المحددة"
+          className="fixed inset-x-3 bottom-20 z-30 mx-auto max-w-xl rounded-2xl border bg-card p-3 shadow-2xl"
+        >
+          {noteOpen ? (
+            <div className="space-y-2">
+              <label className="text-sm font-semibold" htmlFor="bible-note">
+                ملاحظتك على الآية {first}
+              </label>
+              <textarea
+                id="bible-note"
+                value={noteText}
+                onChange={(e) => setNoteText(e.target.value)}
+                maxLength={2000}
+                rows={3}
+                autoFocus
+                className="w-full rounded-lg border bg-background p-2 text-sm focus-visible:outline-2 focus-visible:outline-ring"
+              />
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setNoteOpen(false)}
+                  className="min-h-9 rounded-lg border px-3 text-sm"
+                >
+                  إلغاء
+                </button>
+                <button
+                  type="button"
+                  onClick={saveNote}
+                  className="min-h-9 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground"
+                >
+                  حفظ
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-muted-foreground">
+                {selected.length} محددة
+              </span>
+              <div className="flex items-center gap-1.5" role="group" aria-label="لون التظليل">
+                {HIGHLIGHT_COLORS.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => {
+                      setHighlight(keys, c);
+                      setSelected([]);
+                    }}
+                    aria-label={`تظليل ${COLOR_LABEL[c]}`}
+                    className={`size-7 rounded-full border-2 border-background shadow ${SWATCH[c]}`}
+                  />
+                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHighlight(keys, null);
+                    setSelected([]);
+                  }}
+                  aria-label="إزالة التظليل"
+                  className="flex size-7 items-center justify-center rounded-full border"
+                >
+                  <Eraser className="size-4" />
+                </button>
+              </div>
+              <div className="me-auto flex items-center gap-1">
+                <ToolButton label="ملاحظة" onClick={openNote}>
+                  <StickyNote className="size-4" />
+                </ToolButton>
+                <ToolButton
+                  label={allBookmarked ? "إزالة العلامة" : "علامة"}
+                  onClick={() => {
+                    toggleBookmarks(keys);
+                    setSelected([]);
+                  }}
+                >
+                  <Bookmark className={`size-4 ${allBookmarked ? "fill-gold text-gold" : ""}`} />
+                </ToolButton>
+                <ToolButton label="نسخ" onClick={() => void copy()}>
+                  <Copy className="size-4" />
+                </ToolButton>
+                <ToolButton label="صورة" onClick={() => void shareImage()}>
+                  <ImageDown className="size-4" />
+                </ToolButton>
+                <ToolButton label="مشاركة" onClick={() => void share()}>
+                  <Share2 className="size-4" />
+                </ToolButton>
+                <ToolButton label="إلغاء التحديد" onClick={() => setSelected([])}>
+                  <X className="size-4" />
+                </ToolButton>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      <p role="status" className="sr-only">
+        {message}
+      </p>
+      {message && (
+        <p className="fixed inset-x-0 bottom-36 z-40 mx-auto w-fit rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground shadow-lg">
+          {message}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function ToolButton({
+  label,
+  onClick,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className="flex size-9 items-center justify-center rounded-lg border hover:border-gold hover:text-gold focus-visible:outline-2 focus-visible:outline-ring"
+    >
+      {children}
+    </button>
+  );
+}

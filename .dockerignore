@@ -1,0 +1,14 @@
+node_modules
+.output
+dist
+dist-ssr
+.vinxi
+.tanstack
+.nitro
+.git
+.gitignore
+Dockerfile
+*.log
+.env
+.env.*
+!.env.example

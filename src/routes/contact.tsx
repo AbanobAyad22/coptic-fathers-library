@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Facebook, MessageCircle } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -23,11 +23,12 @@ import {
   type ContactField,
 } from "@/lib/contact";
 import { sendMessageFn } from "@/lib/contact.functions";
+import { FACEBOOK_URL, siteUrl, WHATSAPP_URL } from "@/lib/site";
 
 const TITLE = "تواصل معنا — مكتبة الآباء";
 const DESCRIPTION =
   "أرسل اقتراحاً أو تصحيحاً لخطأ أو بلاغاً عن حقوق نشر إلى القائمين على مكتبة الآباء.";
-const URL = "https://coptic-fathers-library.lovable.app/contact";
+const URL = siteUrl("/contact");
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -105,6 +106,37 @@ function ContactPage() {
       <p className="mt-2 text-sm text-muted-foreground">
         نرحب باقتراحاتك وتصحيحاتك، وببلاغات أصحاب الحقوق عن أي محتوى.
       </p>
+
+      <div className="mt-6 grid gap-3 sm:grid-cols-2">
+        <a
+          href={WHATSAPP_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-3 rounded-xl bg-[#25D366] p-4 font-bold text-white shadow-sm transition-opacity hover:opacity-90"
+        >
+          <MessageCircle className="size-7" aria-hidden />
+          <span>
+            راسلنا على واتساب
+            <span className="block text-xs font-normal opacity-90" dir="ltr">
+              +20 127 565 1337
+            </span>
+          </span>
+        </a>
+        <a
+          href={FACEBOOK_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-3 rounded-xl bg-[#1877F2] p-4 font-bold text-white shadow-sm transition-opacity hover:opacity-90"
+        >
+          <Facebook className="size-7" aria-hidden />
+          <span>
+            صفحتنا على فيسبوك
+            <span className="block text-xs font-normal opacity-90">تابعنا وراسلنا</span>
+          </span>
+        </a>
+      </div>
+
+      <p className="mt-8 text-sm font-bold">أو أرسل رسالة عبر النموذج</p>
 
       {sent ? (
         <div

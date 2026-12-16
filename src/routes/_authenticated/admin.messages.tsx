@@ -17,7 +17,11 @@ const KEY = ["admin", "messages"];
 function AdminMessages() {
   const queryClient = useQueryClient();
 
-  const { data: messages = [], isPending, isError } = useQuery({
+  const {
+    data: messages = [],
+    isPending,
+    isError,
+  } = useQuery({
     queryKey: KEY,
     queryFn: async () => {
       const { data, error } = await supabase

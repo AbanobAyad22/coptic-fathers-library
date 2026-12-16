@@ -22,6 +22,48 @@
       "when": 1797307671686,
       "tag": "0002_create_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797394071686,
+      "tag": "0003_sync_and_collections",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797480471686,
+      "tag": "0004_editor_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797566871686,
+      "tag": "0005_oauth_profile_name",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797653271686,
+      "tag": "0006_reading_groups",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797653272687,
+      "tag": "0007_group_realtime",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797653273687,
+      "tag": "0008_notes_unread_limits",
+      "breakpoints": true
     }
   ]
 }

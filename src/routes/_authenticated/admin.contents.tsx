@@ -4,6 +4,7 @@ import { Pencil, Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { BulkImport } from "@/components/BulkImport";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { EmptyState } from "@/components/PageStates";
 import { RichTextEditor } from "@/components/RichTextEditor";
@@ -42,6 +43,7 @@ type ContentForm = {
   topicId: string;
   source: string;
   sourceUrl: string;
+  published: boolean;
 };
 
 function AdminContents() {
@@ -71,7 +73,7 @@ function AdminContents() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("contents")
-        .select("id,title,body,type,father_id,topic_id,source,source_url")
+        .select("id,title,body,type,father_id,topic_id,source,source_url,published")
         .order("created_at", { ascending: false })
         .limit(1000);
       if (error) throw error;
@@ -81,7 +83,8 @@ function AdminContents() {
 
   const fatherName = (id: string) => fathers.find((f) => f.id === id)?.name ?? "";
   const shown = contents.filter(
-    (c) => (!fatherFilter || c.father_id === fatherFilter) && (!text || c.title.includes(text.trim())),
+    (c) =>
+      (!fatherFilter || c.father_id === fatherFilter) && (!text || c.title.includes(text.trim())),
   );
 
   const save = useMutation({
@@ -94,6 +97,7 @@ function AdminContents() {
         topic_id: f.topicId || null,
         source: f.source.trim(),
         source_url: f.sourceUrl.trim() || null,
+        published: f.published,
       };
       const { error } = f.id
         ? await supabase.from("contents").update(row).eq("id", f.id)
@@ -139,23 +143,27 @@ function AdminContents() {
     <div>
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-bold">المحتوى ({shown.length})</h2>
-        <Button
-          onClick={() =>
-            setForm({
-              id: null,
-              title: "",
-              body: "",
-              type: "quote",
-              fatherId: fatherFilter || (fathers[0]?.id ?? ""),
-              topicId: "",
-              source: "",
-              sourceUrl: "",
-            })
-          }
-        >
-          <Plus className="size-4" />
-          إضافة محتوى
-        </Button>
+        <div className="flex gap-2">
+          <BulkImport />
+          <Button
+            onClick={() =>
+              setForm({
+                id: null,
+                title: "",
+                body: "",
+                type: "quote",
+                fatherId: fatherFilter || (fathers[0]?.id ?? ""),
+                topicId: "",
+                source: "",
+                sourceUrl: "",
+                published: true,
+              })
+            }
+          >
+            <Plus className="size-4" />
+            إضافة محتوى
+          </Button>
+        </div>
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -166,7 +174,11 @@ function AdminContents() {
           aria-label="بحث في العناوين"
           className="bg-card"
         />
-        <Select dir="rtl" value={fatherFilter || NONE} onValueChange={(v) => setFatherFilter(v === NONE ? "" : v)}>
+        <Select
+          dir="rtl"
+          value={fatherFilter || NONE}
+          onValueChange={(v) => setFatherFilter(v === NONE ? "" : v)}
+        >
           <SelectTrigger aria-label="تصفية حسب الأب" className="bg-card">
             <SelectValue />
           </SelectTrigger>
@@ -198,6 +210,7 @@ function AdminContents() {
                   <Badge variant="secondary" className="shrink-0">
                     {CONTENT_TYPE_SINGULAR[c.type]}
                   </Badge>
+                  {!c.published && <Badge variant="outline">مسودة</Badge>}
                   <span className="truncate">{fatherName(c.father_id)}</span>
                 </p>
               </div>
@@ -216,6 +229,7 @@ function AdminContents() {
                       topicId: c.topic_id ?? "",
                       source: c.source,
                       sourceUrl: c.source_url ?? "",
+                      published: c.published,
                     })
                   }
                 >
@@ -237,12 +251,21 @@ function AdminContents() {
             <form onSubmit={submit} className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
                 <Label htmlFor="c-title">العنوان</Label>
-                <Input id="c-title" value={form.title} onChange={(e) => set({ title: e.target.value })} required />
+                <Input
+                  id="c-title"
+                  value={form.title}
+                  onChange={(e) => set({ title: e.target.value })}
+                  required
+                />
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="flex flex-col gap-2">
                   <Label>النوع</Label>
-                  <Select dir="rtl" value={form.type} onValueChange={(v) => isContentType(v) && set({ type: v })}>
+                  <Select
+                    dir="rtl"
+                    value={form.type}
+                    onValueChange={(v) => isContentType(v) && set({ type: v })}
+                  >
                     <SelectTrigger aria-label="النوع">
                       <SelectValue />
                     </SelectTrigger>
@@ -257,7 +280,11 @@ function AdminContents() {
                 </div>
                 <div className="flex flex-col gap-2">
                   <Label>الأب</Label>
-                  <Select dir="rtl" value={form.fatherId} onValueChange={(v) => set({ fatherId: v })}>
+                  <Select
+                    dir="rtl"
+                    value={form.fatherId}
+                    onValueChange={(v) => set({ fatherId: v })}
+                  >
                     <SelectTrigger aria-label="الأب">
                       <SelectValue placeholder="اختر الأب" />
                     </SelectTrigger>
@@ -272,7 +299,11 @@ function AdminContents() {
                 </div>
                 <div className="flex flex-col gap-2">
                   <Label>الموضوع</Label>
-                  <Select dir="rtl" value={form.topicId || NONE} onValueChange={(v) => set({ topicId: v === NONE ? "" : v })}>
+                  <Select
+                    dir="rtl"
+                    value={form.topicId || NONE}
+                    onValueChange={(v) => set({ topicId: v === NONE ? "" : v })}
+                  >
                     <SelectTrigger aria-label="الموضوع">
                       <SelectValue />
                     </SelectTrigger>
@@ -298,12 +329,30 @@ function AdminContents() {
               </div>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="c-source">المصدر (اسم الكتاب أو العظة…)</Label>
-                <Input id="c-source" value={form.source} onChange={(e) => set({ source: e.target.value })} required />
+                <Input
+                  id="c-source"
+                  value={form.source}
+                  onChange={(e) => set({ source: e.target.value })}
+                  required
+                />
               </div>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="c-url">رابط المصدر (اختياري)</Label>
-                <Input id="c-url" dir="ltr" value={form.sourceUrl} onChange={(e) => set({ sourceUrl: e.target.value })} />
+                <Input
+                  id="c-url"
+                  dir="ltr"
+                  value={form.sourceUrl}
+                  onChange={(e) => set({ sourceUrl: e.target.value })}
+                />
               </div>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={form.published}
+                  onChange={(e) => set({ published: e.target.checked })}
+                />
+                نشر المحتوى (أزل العلامة ليبقى مسودة لا يراها الزوار)
+              </label>
               <Button type="submit" disabled={save.isPending}>
                 حفظ
               </Button>
