@@ -109,7 +109,7 @@ Then open `http://localhost:3000`. Never pass a service-role key as a Docker bui
 Copy `.env.example` and fill only what you need:
 
 - **Contact email alert:** set `RESEND_API_KEY` and `CONTACT_NOTIFY_EMAIL`. Messages are always stored and shown in the admin "الرسائل" tab.
-- **AI answers in the assistant:** set `AI_API_KEY` (any OpenAI-compatible API; also `AI_BASE_URL`, `AI_MODEL`). Answers use only the library items found for the question. Without a key the rule-based assistant is used.
+- **AI answers in the assistant:** set `AI_API_KEY` (any OpenAI-compatible API; also `AI_BASE_URL`, `AI_MODEL`). The assistant always searches first (library items and Bible verses); with a key it also writes a short answer grounded only in what it found, citing the passage numbers. Without a key the rule-based assistant is used.
 - **Analytics:** set `VITE_ANALYTICS_SRC` and `VITE_ANALYTICS_ID` (Umami-style script).
 - **Canonical URLs:** set `VITE_SITE_URL`.
 

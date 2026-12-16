@@ -215,7 +215,7 @@ export function AssistantWidget() {
           .catch(() => undefined);
       }
       const ids = [...bot.items, ...bot.suggestions].map((e) => e.id).slice(0, 5);
-      if (!intent.wantsRecent && ids.length > 0) {
+      if (!intent.wantsRecent) {
         void aiSummaryFn({ data: { q, ids } })
           .then(({ text: summary }) => {
             if (!summary) return;
