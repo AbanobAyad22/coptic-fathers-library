@@ -120,28 +120,6 @@ function Index() {
           </section>
         )}
 
-        {data.dailyQuote && (
-          <section aria-labelledby="daily-quote" className="section-rule">
-            <div className="mb-5 flex items-end justify-between gap-4">
-              <div>
-                <p className="mb-1 text-xs font-bold tracking-widest text-gold">للتأمل اليوم</p>
-                <h2 id="daily-quote" className="text-2xl font-bold">
-                  اقتباس اليوم
-                </h2>
-              </div>
-              <Link
-                to="/quotes"
-                className="hidden items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-gold sm:flex"
-              >
-                كل الأقوال <ArrowLeft className="size-4" />
-              </Link>
-            </div>
-            <div className="mx-auto max-w-3xl">
-              <QuoteCard quote={data.dailyQuote} featured />
-            </div>
-          </section>
-        )}
-
         <section>
           <SectionTitle>الآباء</SectionTitle>
           {data.fathers.length === 0 ? (
