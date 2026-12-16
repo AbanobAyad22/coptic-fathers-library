@@ -35,7 +35,9 @@ function AdminLayout() {
             activeOptions={{ exact: true }}
             title={tab.hint}
             className="-mb-px shrink-0 rounded-t-lg border-b-2 border-transparent px-4 py-2.5 font-semibold text-muted-foreground transition-colors hover:border-gold/50 hover:bg-gold/10 hover:text-foreground"
-            activeProps={{ className: "border-gold text-foreground" }}
+            activeProps={{
+              className: "!border-gold !bg-gold/15 !text-foreground",
+            }}
           >
             {tab.label}
           </Link>
