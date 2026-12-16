@@ -55,12 +55,8 @@ function Index() {
       <section className="hero-pattern relative z-20 bg-hero text-primary-foreground dark:text-foreground">
         <div className="relative mx-auto grid max-w-6xl items-center gap-5 px-4 py-6 sm:px-6 lg:py-20 sm:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8">
           <div className="relative z-10 flex flex-col items-start gap-2 text-right lg:gap-5">
-            <p className="flex items-center gap-2 text-sm font-semibold text-gold">
-              <span className="h-px w-8 bg-gold" aria-hidden /> أنا هو نور العالم، من يقبل إليّ لا
-              أخرجه خارجًا
-            </p>
-            <h1 className="max-w-2xl text-2xl font-bold leading-[1.25] sm:text-3xl lg:text-5xl tracking-tight xl:text-6xl">
-              كلمةٌ حيّة، <span className="text-gold">وذاكرةٌ لا تنقطع</span>
+            <h1 className="max-w-2xl text-3xl font-bold leading-[1.4] tracking-tight text-gold sm:text-4xl lg:text-5xl xl:text-6xl">
+              أنا هو نور العالم، من يقبل إليّ لا أخرجه خارجًا
             </h1>
             <p className="hidden max-w-xl text-base leading-8 lg:block text-primary-foreground/75 dark:text-foreground/75 lg:text-lg">
               مكتبة تجمع كتب وعظات ومقالات وتأملات آباء الكنيسة القبطية المعاصرين، لتجد ما تبحث عنه
