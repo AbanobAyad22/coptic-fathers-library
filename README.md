@@ -103,3 +103,21 @@ docker run --rm -p 3000:3000 \
 ```
 
 Then open `http://localhost:3000`. Never pass a service-role key as a Docker build argument; it must only be provided at runtime.
+
+## Optional features
+
+Copy `.env.example` and fill only what you need:
+
+- **Contact email alert:** set `RESEND_API_KEY` and `CONTACT_NOTIFY_EMAIL`. Messages are always stored and shown in the admin "الرسائل" tab.
+- **AI answers in the assistant:** set `AI_API_KEY` (any OpenAI-compatible API; also `AI_BASE_URL`, `AI_MODEL`). Answers use only the library items found for the question. Without a key the rule-based assistant is used.
+- **Analytics:** set `VITE_ANALYTICS_SRC` and `VITE_ANALYTICS_ID` (Umami-style script).
+- **Canonical URLs:** set `VITE_SITE_URL`.
+
+## Importing content
+
+- Contents: admin → المحتوى → «استيراد جماعي» (CSV or JSON, validated before anything is saved).
+- Songs: `node scripts/import-songs.mjs songs.csv` (columns `id,title,category,source,lyrics`, lyric lines separated by `|`). Only import texts you have the right to publish.
+
+## Database changes
+
+Schema lives in `drizzle/migrations/`. Apply a new file to your Supabase database with `psql` or the Supabase SQL editor. Migration `0003` adds Bible sync and collections tables.

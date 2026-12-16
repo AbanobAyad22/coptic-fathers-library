@@ -113,6 +113,42 @@ export type Database = {
         };
         Relationships: [];
       };
+      user_bible_state: {
+        Row: { state: Json; updated_at: string; user_id: string };
+        ComputedFields: never;
+        Insert: { state?: Json; updated_at?: string; user_id?: string };
+        Update: { state?: Json; updated_at?: string; user_id?: string };
+        Relationships: [];
+      };
+      collections: {
+        Row: { created_at: string; id: string; name: string; user_id: string };
+        ComputedFields: never;
+        Insert: { created_at?: string; id?: string; name: string; user_id?: string };
+        Update: { created_at?: string; id?: string; name?: string; user_id?: string };
+        Relationships: [];
+      };
+      collection_items: {
+        Row: { collection_id: string; content_id: string; created_at: string };
+        ComputedFields: never;
+        Insert: { collection_id: string; content_id: string; created_at?: string };
+        Update: { collection_id?: string; content_id?: string; created_at?: string };
+        Relationships: [
+          {
+            foreignKeyName: "collection_items_collection_id_fkey";
+            columns: ["collection_id"];
+            isOneToOne: false;
+            referencedRelation: "collections";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "collection_items_content_id_fkey";
+            columns: ["content_id"];
+            isOneToOne: false;
+            referencedRelation: "contents";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       favorites: {
         Row: {
           content_id: string;

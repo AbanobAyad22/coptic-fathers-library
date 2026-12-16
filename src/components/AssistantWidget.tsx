@@ -14,6 +14,7 @@ import {
 } from "@/lib/content-types";
 import { bibleAssistantFn } from "@/lib/bible.functions";
 import { formatRef, parseBibleQuery, type BibleRef } from "@/lib/bible-books";
+import { aiSummaryFn } from "@/lib/ai.functions";
 import { assistantFn } from "@/lib/library.functions";
 import { readHistory } from "@/lib/reading-history";
 
@@ -195,6 +196,18 @@ export function AssistantWidget() {
         bot.items = reply.suggestions;
       }
       setMessages((m) => [...m, bot]);
+      const ids = [...bot.items, ...bot.suggestions].map((e) => e.id).slice(0, 5);
+      if (!intent.wantsRecent && ids.length > 0) {
+        void aiSummaryFn({ data: { q, ids } })
+          .then(({ text: summary }) => {
+            if (!summary) return;
+            setMessages((m) => [
+              ...m,
+              { role: "bot", text: summary, items: [], suggestions: [], suggestionsTitle: "" },
+            ]);
+          })
+          .catch(() => undefined);
+      }
     } catch {
       setMessages((m) => [
         ...m,

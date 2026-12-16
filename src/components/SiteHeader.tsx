@@ -152,6 +152,9 @@ export function SiteHeader() {
                   <Link to="/favorites">المفضلة</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
+                  <Link to="/collections">مجموعاتي</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
                   <Link to="/profile">الملف الشخصي</Link>
                 </DropdownMenuItem>
                 {isAdmin && (

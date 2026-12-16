@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 
 import { PageContainer, RouteError, RouteNotFound } from "@/components/PageStates";
+import { OfflineBook } from "@/components/OfflineBook";
 import { getBook } from "@/lib/bible-books";
 
 export const Route = createFileRoute("/bible/$book/")({
@@ -37,6 +38,7 @@ function BookPage() {
       </nav>
       <h1 className="text-2xl font-bold">{book.name}</h1>
       <p className="mt-2 text-sm text-muted-foreground">اختر الأصحاح ({book.chapters})</p>
+      <OfflineBook book={book.id} chapters={book.chapters} />
       <ul className="mt-5 grid grid-cols-5 gap-2 sm:grid-cols-8 md:grid-cols-10">
         {Array.from({ length: book.chapters }, (_, i) => i + 1).map((n) => (
           <li key={n}>

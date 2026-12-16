@@ -11,6 +11,7 @@ export type BibleState = {
   lastRead: { book: number; chapter: number } | null;
   settings: { size: number; theme: ReaderTheme };
   plan: { id: string; start: number; done: number[] } | null;
+  days: number[];
 };
 
 const KEY = "bibleState";
@@ -23,6 +24,7 @@ const EMPTY: BibleState = {
   lastRead: null,
   settings: { size: 20, theme: "default" },
   plan: null,
+  days: [],
 };
 
 export const verseKey = (book: number, chapter: number, verse: number) =>
@@ -43,6 +45,7 @@ type RawState = {
   lastRead?: unknown;
   settings?: unknown;
   plan?: unknown;
+  days?: unknown;
 };
 type RawPos = { book?: unknown; chapter?: unknown };
 type RawSettings = { size?: unknown; theme?: unknown };
@@ -89,7 +92,12 @@ export function sanitizeState(value: unknown): BibleState {
           done: (p.done as unknown[]).filter((n): n is number => Number.isInteger(n)),
         }
       : null;
-  return { highlights, notes, bookmarks, lastRead, settings, plan };
+  const days = Array.isArray(v.days)
+    ? [...new Set(v.days.filter((n): n is number => Number.isInteger(n)))]
+        .sort((a, b) => a - b)
+        .slice(-120)
+    : [];
+  return { highlights, notes, bookmarks, lastRead, settings, plan, days };
 }
 
 let raw: string | null | undefined;
@@ -139,6 +147,26 @@ function subscribe(listener: () => void) {
   };
 }
 
+export const getBibleState = read;
+export const subscribeBible = subscribe;
+
+/** Union-merges two states; the local one wins on conflicts. */
+export function mergeBibleStates(remote: BibleState, local: BibleState): BibleState {
+  const samePlan = remote.plan && local.plan && remote.plan.id === local.plan.id;
+  return {
+    highlights: { ...remote.highlights, ...local.highlights },
+    notes: { ...remote.notes, ...local.notes },
+    bookmarks: [...new Set([...remote.bookmarks, ...local.bookmarks])],
+    lastRead: local.lastRead ?? remote.lastRead,
+    days: [...new Set([...remote.days, ...local.days])].sort((a, b) => a - b).slice(-120),
+    settings: local.settings,
+    plan:
+      samePlan && remote.plan && local.plan
+        ? { ...local.plan, done: [...new Set([...remote.plan.done, ...local.plan.done])] }
+        : (local.plan ?? remote.plan),
+  };
+}
+
 export function useBibleState(): BibleState {
   return useSyncExternalStore(subscribe, read, () => EMPTY);
 }
@@ -174,11 +202,28 @@ export function toggleBookmarks(keys: string[]) {
 }
 
 export function setLastRead(book: number, chapter: number) {
-  updateBible((s) =>
-    s.lastRead?.book === book && s.lastRead.chapter === chapter
-      ? s
-      : { ...s, lastRead: { book, chapter } },
-  );
+  updateBible((s) => {
+    const today = todayNumber();
+    const sameSpot = s.lastRead?.book === book && s.lastRead.chapter === chapter;
+    if (sameSpot && s.days.includes(today)) return s;
+    return {
+      ...s,
+      lastRead: { book, chapter },
+      days: s.days.includes(today) ? s.days : [...s.days, today].slice(-120),
+    };
+  });
+}
+
+/** Consecutive reading days ending today (or yesterday, so the streak survives until tonight). */
+export function readingStreak(days: number[], today = todayNumber()): number {
+  const set = new Set(days);
+  let day = set.has(today) ? today : today - 1;
+  let n = 0;
+  while (set.has(day)) {
+    n++;
+    day--;
+  }
+  return n;
 }
 
 export function setSettings(patch: Partial<BibleState["settings"]>) {

@@ -8,6 +8,7 @@ import { EmptyState, RouteError, RouteNotFound } from "@/components/PageStates";
 import { QuoteCard } from "@/components/QuoteCard";
 import { SearchBox } from "@/components/SearchBox";
 import { formatRef } from "@/lib/bible-books";
+import { DailyReading } from "@/components/DailyReading";
 import { verseOfDayQuery } from "@/lib/bible-queries";
 import { homeQuery } from "@/lib/queries";
 
@@ -96,6 +97,8 @@ function Index() {
             detail="كتب وعظات ومقالات"
           />
         </nav>
+
+        <DailyReading />
 
         {verse && (
           <section aria-labelledby="daily-verse" className="section-rule">

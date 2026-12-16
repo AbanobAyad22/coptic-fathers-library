@@ -4,6 +4,7 @@ import { Pencil, Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { BulkImport } from "@/components/BulkImport";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { EmptyState } from "@/components/PageStates";
 import { RichTextEditor } from "@/components/RichTextEditor";
@@ -140,23 +141,26 @@ function AdminContents() {
     <div>
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-bold">المحتوى ({shown.length})</h2>
-        <Button
-          onClick={() =>
-            setForm({
-              id: null,
-              title: "",
-              body: "",
-              type: "quote",
-              fatherId: fatherFilter || (fathers[0]?.id ?? ""),
-              topicId: "",
-              source: "",
-              sourceUrl: "",
-            })
-          }
-        >
-          <Plus className="size-4" />
-          إضافة محتوى
-        </Button>
+        <div className="flex gap-2">
+          <BulkImport />
+          <Button
+            onClick={() =>
+              setForm({
+                id: null,
+                title: "",
+                body: "",
+                type: "quote",
+                fatherId: fatherFilter || (fathers[0]?.id ?? ""),
+                topicId: "",
+                source: "",
+                sourceUrl: "",
+              })
+            }
+          >
+            <Plus className="size-4" />
+            إضافة محتوى
+          </Button>
+        </div>
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">

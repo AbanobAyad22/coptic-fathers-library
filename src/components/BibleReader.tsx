@@ -1,4 +1,14 @@
-import { Bookmark, Copy, Eraser, Share2, StickyNote, Type, X } from "lucide-react";
+import {
+  Bookmark,
+  Copy,
+  Eraser,
+  ImageDown,
+  Share2,
+  StickyNote,
+  Type,
+  Volume2,
+  X,
+} from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -15,6 +25,8 @@ import {
   type ReaderTheme,
 } from "@/lib/bible-store";
 import { formatRef } from "@/lib/bible-books";
+import { ReadAloud } from "@/components/ReadAloud";
+import { renderQuoteImage } from "@/lib/quote-image";
 
 const HIGHLIGHT_BG: Record<HighlightColor, string> = {
   yellow: "bg-yellow-300/45",
@@ -128,6 +140,48 @@ export function BibleReader({
     await copy();
   }
 
+  async function shareImage() {
+    const { ref } = selectionText();
+    const sorted = [...selected].sort((a, b) => a - b);
+    try {
+      const blob = await renderQuoteImage({
+        text: sorted.map((v) => verses[v - 1]).join(" "),
+        fatherName: ref,
+        source: "الكتاب المقدس — ترجمة فان دايك",
+      });
+      const file = new File([blob], "verse.png", { type: "image/png" });
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: ref });
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "verse.png";
+        a.click();
+        URL.revokeObjectURL(url);
+        setMessage("تم تنزيل الصورة");
+      }
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        setMessage("تعذر إنشاء الصورة");
+      }
+    }
+  }
+
+  function listen() {
+    if (!("speechSynthesis" in window)) {
+      setMessage("المتصفح لا يدعم القراءة الصوتية");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const sorted = [...selected].sort((a, b) => a - b);
+    for (const v of sorted) {
+      const u = new SpeechSynthesisUtterance(verses[v - 1]);
+      u.lang = "ar";
+      window.speechSynthesis.speak(u);
+    }
+  }
+
   function openNote() {
     if (first === null) return;
     setNoteText(state.notes[verseKey(book, chapter, first)] ?? "");
@@ -152,6 +206,7 @@ export function BibleReader({
         >
           <Type className="size-4" aria-hidden /> إعدادات القراءة
         </button>
+        <ReadAloud getText={() => verses.join(" ")} label="استماع للأصحاح" />
         <p className="text-xs text-muted-foreground">
           اضغط على آية لتحديدها وتلوينها أو إضافة ملاحظة
         </p>
@@ -225,7 +280,12 @@ export function BibleReader({
                   inRange ? "ring-2 ring-gold/70" : ""
                 }`}
               >
-                <sup className="ms-1 font-sans text-xs font-bold text-gold">{n}</sup> {text}
+                <sup
+                  className={`ms-1 font-sans text-xs font-bold ${state.settings.theme === "night" ? "text-gold" : "text-[#7a5c14] dark:text-gold"}`}
+                >
+                  {n}
+                </sup>{" "}
+                {text}
                 {state.bookmarks.includes(key) && (
                   <Bookmark className="ms-1 inline size-4 fill-gold text-gold" aria-label="علامة" />
                 )}
@@ -323,6 +383,12 @@ export function BibleReader({
                 </ToolButton>
                 <ToolButton label="نسخ" onClick={() => void copy()}>
                   <Copy className="size-4" />
+                </ToolButton>
+                <ToolButton label="صورة" onClick={() => void shareImage()}>
+                  <ImageDown className="size-4" />
+                </ToolButton>
+                <ToolButton label="استماع" onClick={listen}>
+                  <Volume2 className="size-4" />
                 </ToolButton>
                 <ToolButton label="مشاركة" onClick={() => void share()}>
                   <Share2 className="size-4" />

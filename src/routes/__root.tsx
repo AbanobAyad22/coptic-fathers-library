@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { AssistantWidget } from "@/components/AssistantWidget";
+import { BibleSync } from "@/components/BibleSync";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Toaster } from "@/components/ui/sonner";
@@ -76,6 +77,10 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
+// Optional Umami-style analytics: set both variables to turn it on.
+const ANALYTICS_SRC = import.meta.env["VITE_ANALYTICS_SRC"] as string | undefined;
+const ANALYTICS_ID = import.meta.env["VITE_ANALYTICS_ID"] as string | undefined;
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   // The footer lists the fathers. prefetchQuery never throws, so a failed read cannot break a page.
   loader: ({ context }) => context.queryClient.prefetchQuery(fathersQuery()),
@@ -94,6 +99,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    scripts:
+      ANALYTICS_SRC && ANALYTICS_ID
+        ? [{ src: ANALYTICS_SRC, defer: true, "data-website-id": ANALYTICS_ID }]
+        : [],
     links: [
       {
         rel: "stylesheet",
@@ -144,13 +153,20 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <AuthProvider>
         <div className="flex min-h-screen flex-col">
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:fixed focus:right-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+          >
+            تخطَّ إلى المحتوى
+          </a>
           <SiteHeader />
-          <main className="flex-1">
+          <main id="main" tabIndex={-1} className="flex-1 outline-none">
             <Outlet />
           </main>
           <SiteFooter />
         </div>
         <Toaster position="top-center" dir="rtl" />
+        <BibleSync />
         <AssistantWidget />
       </AuthProvider>
     </QueryClientProvider>
