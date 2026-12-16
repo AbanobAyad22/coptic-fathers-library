@@ -36,6 +36,7 @@ import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminContentsRouteImport } from './routes/_authenticated/admin.contents'
 import { Route as AuthenticatedAdminEditorsRouteImport } from './routes/_authenticated/admin.editors'
 import { Route as AuthenticatedAdminMessagesRouteImport } from './routes/_authenticated/admin.messages'
+import { Route as AuthenticatedAdminStatsRouteImport } from './routes/_authenticated/admin.stats'
 import { Route as AuthenticatedAdminTopicsRouteImport } from './routes/_authenticated/admin.topics'
 import { Route as ApiImagesSplatRouteImport } from './routes/api/images/$'
 import { Route as BibleBookIndexRouteImport } from './routes/bible.$book.index'
@@ -179,6 +180,11 @@ const AuthenticatedAdminMessagesRoute =
     path: '/messages',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminStatsRoute = AuthenticatedAdminStatsRouteImport.update({
+  id: '/stats',
+  path: '/stats',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
 const AuthenticatedAdminTopicsRoute =
   AuthenticatedAdminTopicsRouteImport.update({
     id: '/topics',
@@ -227,6 +233,7 @@ export interface FileRoutesByFullPath {
   '/admin/contents': typeof AuthenticatedAdminContentsRoute
   '/admin/editors': typeof AuthenticatedAdminEditorsRoute
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
+  '/admin/stats': typeof AuthenticatedAdminStatsRoute
   '/admin/topics': typeof AuthenticatedAdminTopicsRoute
   '/api/images/$': typeof ApiImagesSplatRoute
   '/bible/$book/$chapter': typeof BibleBookChapterRoute
@@ -258,6 +265,7 @@ export interface FileRoutesByTo {
   '/admin/contents': typeof AuthenticatedAdminContentsRoute
   '/admin/editors': typeof AuthenticatedAdminEditorsRoute
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
+  '/admin/stats': typeof AuthenticatedAdminStatsRoute
   '/admin/topics': typeof AuthenticatedAdminTopicsRoute
   '/api/images/$': typeof ApiImagesSplatRoute
   '/bible/$book/$chapter': typeof BibleBookChapterRoute
@@ -292,6 +300,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/contents': typeof AuthenticatedAdminContentsRoute
   '/_authenticated/admin/editors': typeof AuthenticatedAdminEditorsRoute
   '/_authenticated/admin/messages': typeof AuthenticatedAdminMessagesRoute
+  '/_authenticated/admin/stats': typeof AuthenticatedAdminStatsRoute
   '/_authenticated/admin/topics': typeof AuthenticatedAdminTopicsRoute
   '/api/images/$': typeof ApiImagesSplatRoute
   '/bible/$book/$chapter': typeof BibleBookChapterRoute
@@ -326,6 +335,7 @@ export interface FileRouteTypes {
     | '/admin/contents'
     | '/admin/editors'
     | '/admin/messages'
+    | '/admin/stats'
     | '/admin/topics'
     | '/api/images/$'
     | '/bible/$book/$chapter'
@@ -357,6 +367,7 @@ export interface FileRouteTypes {
     | '/admin/contents'
     | '/admin/editors'
     | '/admin/messages'
+    | '/admin/stats'
     | '/admin/topics'
     | '/api/images/$'
     | '/bible/$book/$chapter'
@@ -390,6 +401,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/contents'
     | '/_authenticated/admin/editors'
     | '/_authenticated/admin/messages'
+    | '/_authenticated/admin/stats'
     | '/_authenticated/admin/topics'
     | '/api/images/$'
     | '/bible/$book/$chapter'
@@ -613,6 +625,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminMessagesRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/stats': {
+      id: '/_authenticated/admin/stats'
+      path: '/stats'
+      fullPath: '/admin/stats'
+      preLoaderRoute: typeof AuthenticatedAdminStatsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/topics': {
       id: '/_authenticated/admin/topics'
       path: '/topics'
@@ -648,6 +667,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminContentsRoute: typeof AuthenticatedAdminContentsRoute
   AuthenticatedAdminEditorsRoute: typeof AuthenticatedAdminEditorsRoute
   AuthenticatedAdminMessagesRoute: typeof AuthenticatedAdminMessagesRoute
+  AuthenticatedAdminStatsRoute: typeof AuthenticatedAdminStatsRoute
   AuthenticatedAdminTopicsRoute: typeof AuthenticatedAdminTopicsRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
@@ -656,6 +676,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminContentsRoute: AuthenticatedAdminContentsRoute,
   AuthenticatedAdminEditorsRoute: AuthenticatedAdminEditorsRoute,
   AuthenticatedAdminMessagesRoute: AuthenticatedAdminMessagesRoute,
+  AuthenticatedAdminStatsRoute: AuthenticatedAdminStatsRoute,
   AuthenticatedAdminTopicsRoute: AuthenticatedAdminTopicsRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
 }
