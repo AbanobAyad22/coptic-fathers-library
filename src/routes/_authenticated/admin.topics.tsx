@@ -38,8 +38,14 @@ function AdminTopics() {
       setName("");
       toast.success("تمت الإضافة");
     },
-    onError: (error: { code?: string }) =>
-      toast.error(error.code === "23505" ? "هذا الموضوع موجود بالفعل." : "تعذرت الإضافة."),
+    onError: (error: { code?: string; message?: string }) =>
+      toast.error(
+        error.code === "23505"
+          ? "هذا الموضوع موجود بالفعل."
+          : error.code === "42501"
+            ? "ليست لديك صلاحية الإضافة. سجّل الدخول بحساب أدمن."
+            : `تعذرت الإضافة: ${error.message ?? "خطأ غير معروف"}`,
+      ),
   });
 
   const remove = useMutation({
@@ -56,7 +62,8 @@ function AdminTopics() {
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    if (name.trim()) add.mutate(name.trim());
+    if (!name.trim()) return void toast.error("اكتب اسم الموضوع أولًا.");
+    add.mutate(name.trim());
   }
 
   return (
