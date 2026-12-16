@@ -1,8 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Music } from "lucide-react";
+import { Heart, Music } from "lucide-react";
 import { z } from "zod";
 
 import { EmptyState, PageContainer, RouteError, RouteNotFound } from "@/components/PageStates";
+import { toggleSongFavorite, useSongFavorites } from "@/lib/song-favorites";
+import { cn } from "@/lib/utils";
 import { searchSongs, SONG_CATEGORIES } from "@/lib/songs";
 
 const TITLE = "التسابيح والترانيم — مكتبة الآباء";
@@ -12,6 +14,7 @@ export const Route = createFileRoute("/songs/")({
   validateSearch: z.object({
     q: z.string().max(100).default("").catch(""),
     category: z.string().max(60).default("").catch(""),
+    fav: z.boolean().default(false).catch(false),
   }),
   head: () => ({
     meta: [
@@ -27,9 +30,10 @@ export const Route = createFileRoute("/songs/")({
 });
 
 function SongsPage() {
-  const { q, category } = Route.useSearch();
+  const { q, category, fav } = Route.useSearch();
+  const favorites = useSongFavorites();
   const navigate = useNavigate({ from: "/songs/" });
-  const songs = searchSongs(q, category);
+  const songs = searchSongs(q, category).filter((song) => !fav || favorites.includes(song.id));
 
   return (
     <PageContainer>
@@ -73,17 +77,45 @@ function SongsPage() {
         </select>
       </div>
 
+      <div className="mt-3 flex gap-2" role="group" aria-label="العرض">
+        <button
+          type="button"
+          aria-pressed={!fav}
+          onClick={() => void navigate({ search: (p) => ({ ...p, fav: false }) })}
+          className={cn(
+            "rounded-full border px-4 py-1.5 text-sm",
+            !fav ? "border-gold bg-accent font-bold" : "bg-card",
+          )}
+        >
+          الكل
+        </button>
+        <button
+          type="button"
+          aria-pressed={fav}
+          onClick={() => void navigate({ search: (p) => ({ ...p, fav: true }) })}
+          className={cn(
+            "inline-flex items-center gap-1 rounded-full border px-4 py-1.5 text-sm",
+            fav ? "border-gold bg-accent font-bold" : "bg-card",
+          )}
+        >
+          <Heart className="size-4 text-gold" aria-hidden />
+          المفضلة ({favorites.length})
+        </button>
+      </div>
+
       <div className="mt-6">
         {songs.length === 0 ? (
-          <EmptyState>لا توجد نتائج مطابقة.</EmptyState>
+          <EmptyState>
+            {fav ? "لم تضف أي تسبحة إلى المفضلة بعد." : "لا توجد نتائج مطابقة."}
+          </EmptyState>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
             {songs.map((song) => (
-              <li key={song.id}>
+              <li key={song.id} className="relative">
                 <Link
                   to="/songs/$id"
                   params={{ id: song.id }}
-                  className="group flex items-center gap-3 rounded-xl border bg-card p-4 shadow-soft transition-transform hover:-translate-y-0.5 hover:border-gold/60 focus-visible:outline-2 focus-visible:outline-ring"
+                  className="group flex items-center gap-3 rounded-xl pe-14 border bg-card p-4 shadow-soft transition-transform hover:-translate-y-0.5 hover:border-gold/60 focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   <span
                     className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-gold"
@@ -98,6 +130,19 @@ function SongsPage() {
                     </span>
                   </span>
                 </Link>
+                <button
+                  type="button"
+                  onClick={() => toggleSongFavorite(song.id)}
+                  aria-pressed={favorites.includes(song.id)}
+                  aria-label={
+                    favorites.includes(song.id) ? "إزالة من المفضلة" : "إضافة إلى المفضلة"
+                  }
+                  className="absolute end-3 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  <Heart
+                    className={cn("size-5", favorites.includes(song.id) && "fill-gold text-gold")}
+                  />
+                </button>
               </li>
             ))}
           </ul>

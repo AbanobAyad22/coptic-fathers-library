@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 
 import { PageContainer, RouteError, RouteNotFound } from "@/components/PageStates";
+import { SongFavoriteButton } from "@/components/SongFavoriteButton";
 import { getSong } from "@/lib/songs";
 
 export const Route = createFileRoute("/songs/$id")({
@@ -43,6 +44,9 @@ function SongPage() {
       <p className="mt-1 text-sm text-muted-foreground">
         {song.category} · {song.source}
       </p>
+      <div className="mt-4">
+        <SongFavoriteButton id={song.id} />
+      </div>
       <div className="mt-6 space-y-2 rounded-2xl border bg-card p-5 font-serif text-xl leading-loose shadow-soft sm:p-8">
         {song.lyrics.map((line, i) => (
           <p key={i}>{line}</p>
