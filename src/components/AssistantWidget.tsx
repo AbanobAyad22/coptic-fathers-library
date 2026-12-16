@@ -56,8 +56,7 @@ function describe(reply: AssistantReplyDTO): string {
   if (reply.fatherName) parts.push(`من ${reply.fatherName}`);
   if (reply.topicName) parts.push(`عن ${reply.topicName}`);
   const scope = parts.length > 0 ? ` (${parts.join(" ")})` : "";
-  if (reply.items.length === 0)
-    return "لم أجد نتائج مطابقة. جرّب كلمات أخرى، أو اطّلع على الاقتراحات أدناه.";
+  if (reply.items.length === 0) return "لم أجد نتائج مطابقة. جرّب كلمات أخرى.";
   if (reply.relaxed) return `لم أجد تطابقًا تامًا${scope}، وهذه أقرب ما في المكتبة:`;
   return `وجدت ${reply.items.length} من النتائج${scope}:`;
 }
@@ -174,10 +173,10 @@ export function AssistantWidget() {
             role: "bot",
             text: personal
               ? "هذه آخر المواد التي قرأتها في هذا المتصفح:"
-              : "لا يوجد سجل قراءة في هذا المتصفح بعد. ابدأ بقراءة شيء، أو جرّب الاقتراحات:",
+              : "لا يوجد سجل قراءة في هذا المتصفح بعد. ابدأ بقراءة شيء.",
             items: history.slice(0, 5),
-            suggestions: reply.suggestions,
-            suggestionsTitle: "قد يعجبك أيضًا",
+            suggestions: [],
+            suggestionsTitle: "",
           }
         : {
             role: "bot",
@@ -188,9 +187,8 @@ export function AssistantWidget() {
                   : "هذه بعض الاقتراحات من المكتبة:"
                 : describe(reply),
             items: reply.items,
-            suggestions:
-              reply.items.length === 0 && intent.wantsSuggestions ? [] : reply.suggestions,
-            suggestionsTitle: personal ? "مقترحات بناءً على قراءتك" : "من المكتبة",
+            suggestions: [],
+            suggestionsTitle: "",
           };
       if (reply.items.length === 0 && intent.wantsSuggestions && !intent.wantsRecent) {
         bot.items = reply.suggestions;
