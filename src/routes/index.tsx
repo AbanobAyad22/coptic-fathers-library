@@ -52,32 +52,36 @@ function Index() {
 
   return (
     <>
-      <section className="hero-pattern relative z-20 bg-hero text-primary-foreground dark:text-foreground">
-        <div className="relative mx-auto grid max-w-6xl items-center gap-5 px-4 py-6 sm:px-6 lg:py-20 sm:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8">
-          <div className="relative z-10 flex flex-col items-start gap-2 text-right lg:gap-5">
+      <section className="hero-pattern relative z-20 overflow-hidden bg-hero text-primary-foreground dark:text-foreground">
+        <div
+          className="pointer-events-none absolute -top-24 left-1/2 size-72 -translate-x-1/2 rounded-full bg-gold/25 blur-3xl"
+          aria-hidden
+        />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-7 px-5 pb-9 pt-8 sm:px-6 sm:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8 lg:py-20">
+          <div className="relative z-10 flex flex-col items-center gap-4 text-center sm:items-start sm:text-right lg:gap-5">
+            <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-xs font-bold text-gold">
+              <BookOpen className="size-3.5" aria-hidden />
+              مكتبة الآباء
+            </span>
             <h1 className="max-w-2xl font-serif text-2xl font-normal leading-[1.9] text-gold drop-shadow-sm sm:text-3xl lg:text-4xl">
-              <strong className="block font-sans font-bold text-white [text-shadow:0_0_18px_rgba(255,236,170,0.75)]">
+              <strong className="block font-sans text-3xl font-extrabold leading-snug text-white [text-shadow:0_0_24px_rgba(255,236,170,0.8)] sm:text-4xl lg:text-5xl">
                 أنا هو نور العالم.
               </strong>{" "}
               من يتبعني فلا يمشي في الظلمة بل يكون له نور الحياة.
             </h1>
-            <p className="font-serif text-lg text-primary-foreground/80 dark:text-foreground/80 lg:text-xl">
-              — يوحنا 8:12
+            <p className="flex items-center gap-3 font-serif text-base text-primary-foreground/80 dark:text-foreground/80 lg:text-lg">
+              <span className="h-px w-8 bg-gold/60" aria-hidden />
+              يوحنا 8:12
+              <span className="h-px w-8 bg-gold/60 sm:hidden" aria-hidden />
             </p>
-            <p className="hidden max-w-xl text-base leading-8 lg:block text-primary-foreground/75 dark:text-foreground/75 lg:text-lg">
+            <p className="hidden max-w-xl text-base leading-8 text-primary-foreground/75 dark:text-foreground/75 lg:block lg:text-lg">
               مكتبة تجمع كتب وعظات ومقالات وتأملات آباء الكنيسة القبطية المعاصرين، لتجد ما تبحث عنه
               وتعود إليه بسهولة.
             </p>
           </div>
-          <div className="relative z-10 rounded-2xl border border-white/15 bg-white/10 p-3 shadow-2xl backdrop-blur-md lg:p-6">
-            <div className="mb-2 flex items-center justify-between text-sm lg:mb-4 text-primary-foreground/70 dark:text-foreground/70">
-              <span>ابحث في المكتبة</span>
-              <BookOpen className="size-5 text-gold" aria-hidden />
-            </div>
-            <div className="[&_input]:bg-card [&_input]:shadow-lg">
-              <SearchBox />
-            </div>
-            <p className="mt-4 hidden text-xs leading-relaxed lg:block text-primary-foreground/60 dark:text-foreground/60">
+          <div className="relative z-10 w-full">
+            <SearchBox pill />
+            <p className="mt-3 text-center text-xs text-primary-foreground/60 dark:text-foreground/60 sm:text-right">
               ابحث باسم الأب أو العنوان أو الموضوع أو أي كلمة تتذكرها.
             </p>
           </div>

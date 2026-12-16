@@ -12,7 +12,7 @@ const LABELS = { word: "الكتاب المقدس", verse: "آية", father: "أ
 const ICONS = { word: BookOpen, title: FileText, father: User, verse: BookMarked } as const;
 
 /** Quick search with live suggestions: Bible words, library titles and fathers. */
-export function SearchBox({ initial = "" }: { initial?: string }) {
+export function SearchBox({ initial = "", pill = false }: { initial?: string; pill?: boolean }) {
   const navigate = useNavigate();
   const listId = useId();
   const [q, setQ] = useState(initial);
@@ -77,7 +77,11 @@ export function SearchBox({ initial = "" }: { initial?: string }) {
   }
 
   return (
-    <form onSubmit={submit} role="search" className="relative flex w-full gap-2">
+    <form
+      onSubmit={submit}
+      role="search"
+      className={`relative flex w-full gap-2 ${pill ? "items-center rounded-full border border-white/20 bg-card p-1.5 shadow-xl shadow-black/20 focus-within:border-gold focus-within:ring-2 focus-within:ring-gold/40" : ""}`}
+    >
       <Input
         value={q}
         onChange={(e) => {
@@ -95,11 +99,15 @@ export function SearchBox({ initial = "" }: { initial?: string }) {
         aria-controls={listId}
         aria-autocomplete="list"
         autoComplete="off"
-        className="h-11 bg-card text-base text-foreground"
+        className={`h-11 bg-card text-base text-foreground ${pill ? "rounded-full border-0 bg-transparent px-4 shadow-none focus-visible:ring-0" : ""}`}
       />
-      <Button type="submit" className="h-11 shrink-0 bg-gold text-gold-foreground hover:bg-gold/90">
+      <Button
+        type="submit"
+        aria-label="بحث"
+        className={`h-11 shrink-0 bg-gold text-gold-foreground hover:bg-gold/90 ${pill ? "size-11 rounded-full p-0 sm:w-auto sm:px-5" : ""}`}
+      >
         <Search className="size-4" />
-        بحث
+        <span className={pill ? "hidden sm:inline" : ""}>بحث</span>
       </Button>
       {visible.length > 0 && (
         <ul
