@@ -51,7 +51,7 @@ function Index() {
 
   return (
     <>
-      <section className="hero-pattern overflow-hidden bg-hero text-primary-foreground dark:text-foreground">
+      <section className="hero-pattern relative z-20 bg-hero text-primary-foreground dark:text-foreground">
         <div className="relative mx-auto grid max-w-6xl items-center gap-5 px-4 py-6 sm:px-6 lg:py-20 sm:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8">
           <div className="relative z-10 flex flex-col items-start gap-2 text-right lg:gap-5">
             <p className="flex items-center gap-2 text-sm font-semibold text-gold">

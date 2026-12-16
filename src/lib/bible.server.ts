@@ -37,6 +37,9 @@ export async function bibleChapter(
   return verses ? { verses } : null;
 }
 
+/** Raw verse text of one book, for modules that need to scan the whole Bible. */
+export const bibleBook = loadBook;
+
 const foldedCache = new Map<number, string[][]>();
 
 async function foldedBook(id: number): Promise<string[][]> {
