@@ -56,8 +56,10 @@ function Index() {
         <div className="relative mx-auto grid max-w-6xl items-center gap-5 px-4 py-6 sm:px-6 lg:py-20 sm:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8">
           <div className="relative z-10 flex flex-col items-start gap-2 text-right lg:gap-5">
             <h1 className="max-w-2xl font-serif text-2xl font-normal leading-[1.9] text-gold drop-shadow-sm sm:text-3xl lg:text-4xl">
-              <strong className="block font-sans font-bold">أنا هو نور العالم.</strong> من يتبعني
-              فلا يمشي في الظلمة بل يكون له نور الحياة.
+              <strong className="block font-sans font-bold text-white [text-shadow:0_0_18px_rgba(255,236,170,0.75)]">
+                أنا هو نور العالم.
+              </strong>{" "}
+              من يتبعني فلا يمشي في الظلمة بل يكون له نور الحياة.
             </h1>
             <p className="font-serif text-lg text-primary-foreground/80 dark:text-foreground/80 lg:text-xl">
               — يوحنا 8:12
