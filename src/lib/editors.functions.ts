@@ -55,7 +55,6 @@ export const listEditorsFn = createServerFn({ method: "GET" })
       };
     });
   });
-  });
 
 export const addEditorFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
