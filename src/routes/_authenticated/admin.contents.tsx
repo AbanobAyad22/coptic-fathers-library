@@ -128,7 +128,6 @@ function AdminContents() {
     e.preventDefault();
     if (!form) return;
     if (!form.fatherId) return void toast.error("اختر الأب.");
-    if (!form.body) return void toast.error("اكتب النص.");
     if (!form.source.trim()) return void toast.error("اكتب المصدر: كل محتوى يظهر معه مصدره.");
     if (form.sourceUrl.trim() && !/^https?:\/\//i.test(form.sourceUrl.trim())) {
       return void toast.error("رابط المصدر يجب أن يبدأ بـ https://");
@@ -151,7 +150,7 @@ function AdminContents() {
                 id: null,
                 title: "",
                 body: "",
-                type: "quote",
+                type: "book",
                 fatherId: fatherFilter || (fathers[0]?.id ?? ""),
                 topicId: "",
                 source: "",
@@ -258,74 +257,20 @@ function AdminContents() {
                   required
                 />
               </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="flex flex-col gap-2">
-                  <Label>النوع</Label>
-                  <Select
-                    dir="rtl"
-                    value={form.type}
-                    onValueChange={(v) => isContentType(v) && set({ type: v })}
-                  >
-                    <SelectTrigger aria-label="النوع">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {CONTENT_TYPES.map((t) => (
-                        <SelectItem key={t} value={t}>
-                          {CONTENT_TYPE_SINGULAR[t]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Label>الأب</Label>
-                  <Select
-                    dir="rtl"
-                    value={form.fatherId}
-                    onValueChange={(v) => set({ fatherId: v })}
-                  >
-                    <SelectTrigger aria-label="الأب">
-                      <SelectValue placeholder="اختر الأب" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {fathers.map((f) => (
-                        <SelectItem key={f.id} value={f.id}>
-                          {f.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Label>الموضوع</Label>
-                  <Select
-                    dir="rtl"
-                    value={form.topicId || NONE}
-                    onValueChange={(v) => set({ topicId: v === NONE ? "" : v })}
-                  >
-                    <SelectTrigger aria-label="الموضوع">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={NONE}>بدون موضوع</SelectItem>
-                      {topics.map((t) => (
-                        <SelectItem key={t.id} value={t.id}>
-                          {t.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
               <div className="flex flex-col gap-2">
-                <Label>النص</Label>
-                <RichTextEditor
-                  key={form.id ?? "new"}
-                  label="النص"
-                  value={form.body}
-                  onChange={(body) => set({ body })}
-                />
+                <Label>الأب</Label>
+                <Select dir="rtl" value={form.fatherId} onValueChange={(v) => set({ fatherId: v })}>
+                  <SelectTrigger aria-label="الأب">
+                    <SelectValue placeholder="اختر الأب" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {fathers.map((f) => (
+                      <SelectItem key={f.id} value={f.id}>
+                        {f.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="c-source">المصدر (اسم الكتاب أو العظة…)</Label>
@@ -337,7 +282,7 @@ function AdminContents() {
                 />
               </div>
               <div className="flex flex-col gap-2">
-                <Label htmlFor="c-url">رابط المصدر (اختياري)</Label>
+                <Label htmlFor="c-url">رابط الكتاب (Google Drive)</Label>
                 <Input
                   id="c-url"
                   dir="ltr"
@@ -345,6 +290,63 @@ function AdminContents() {
                   onChange={(e) => set({ sourceUrl: e.target.value })}
                 />
               </div>
+              <details className="rounded-lg border p-3">
+                <summary className="cursor-pointer text-sm font-semibold">
+                  خيارات إضافية (اختياري)
+                </summary>
+                <div className="mt-3 flex flex-col gap-4">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="flex flex-col gap-2">
+                      <Label>النوع</Label>
+                      <Select
+                        dir="rtl"
+                        value={form.type}
+                        onValueChange={(v) => isContentType(v) && set({ type: v })}
+                      >
+                        <SelectTrigger aria-label="النوع">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {CONTENT_TYPES.map((t) => (
+                            <SelectItem key={t} value={t}>
+                              {CONTENT_TYPE_SINGULAR[t]}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      <Label>الموضوع</Label>
+                      <Select
+                        dir="rtl"
+                        value={form.topicId || NONE}
+                        onValueChange={(v) => set({ topicId: v === NONE ? "" : v })}
+                      >
+                        <SelectTrigger aria-label="الموضوع">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value={NONE}>بدون موضوع</SelectItem>
+                          {topics.map((t) => (
+                            <SelectItem key={t.id} value={t.id}>
+                              {t.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <Label>النص</Label>
+                    <RichTextEditor
+                      key={form.id ?? "new"}
+                      label="النص"
+                      value={form.body}
+                      onChange={(body) => set({ body })}
+                    />
+                  </div>
+                </div>
+              </details>
               <label className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
