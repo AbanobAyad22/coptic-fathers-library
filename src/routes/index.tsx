@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 
 import { FatherCard } from "@/components/FatherCard";
 import { EmptyState, RouteError, RouteNotFound } from "@/components/PageStates";
-import { QuoteCard } from "@/components/QuoteCard";
 import { SearchBox } from "@/components/SearchBox";
 import { formatRef } from "@/lib/bible-books";
 import { DailyReading } from "@/components/DailyReading";
