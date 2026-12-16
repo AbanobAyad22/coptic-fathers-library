@@ -36,7 +36,7 @@ export function DailyReading() {
   return (
     <section
       aria-labelledby="daily-reading"
-      className="flex flex-col rounded-2xl border bg-card p-5 shadow-soft"
+      className="flex flex-col rounded-2xl border bg-card p-3 shadow-soft sm:p-5"
     >
       <div className="flex items-start justify-between gap-2">
         <div>

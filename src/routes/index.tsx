@@ -93,11 +93,11 @@ function Index() {
           <LinkTile to="/search" icon={<BookOpen />} title="كل المحتوى" detail="كتب وعظات" />
         </nav>
 
-        <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-[1.4fr_1fr]">
           {verse ? (
             <section
               aria-labelledby="daily-verse"
-              className="flex flex-col justify-center rounded-2xl border bg-card p-6 shadow-soft"
+              className="flex flex-col justify-center rounded-2xl border bg-card p-3 shadow-soft sm:p-6"
             >
               <p className="text-xs font-bold tracking-widest text-gold">من الكتاب المقدس</p>
               <h2 id="daily-verse" className="mt-1 text-lg font-bold">
@@ -109,7 +109,7 @@ function Index() {
                 search={{ v: String(verse.verse) }}
                 className="mt-3 block hover:text-gold"
               >
-                <p className="font-serif text-xl leading-loose">«{verse.text}»</p>
+                <p className="font-serif text-sm leading-loose sm:text-xl">«{verse.text}»</p>
                 <p className="mt-2 text-sm font-bold text-gold">
                   {formatRef({ book: verse.book, chapter: verse.chapter, from: verse.verse })}
                 </p>
