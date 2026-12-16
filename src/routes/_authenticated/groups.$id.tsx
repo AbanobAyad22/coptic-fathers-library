@@ -62,6 +62,7 @@ function GroupPage() {
   const posts = useQuery({
     queryKey: ["group-posts", id],
     enabled: !!group.data,
+    refetchInterval: 3000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("group_posts")
@@ -283,7 +284,10 @@ function GroupPage() {
       </section>
 
       <section className="mt-6 space-y-3">
-        <h2 className="font-bold">النقاش</h2>
+        <h2 className="font-bold">النقاش والدردشة</h2>
+        <p className="text-xs text-muted-foreground">
+          تتحدّث الرسائل تلقائيًا كل بضع ثوانٍ. Enter للإرسال، وShift+Enter لسطر جديد.
+        </p>
         <form
           className="space-y-2"
           onSubmit={(e) => {
@@ -309,6 +313,12 @@ function GroupPage() {
             maxLength={2000}
             placeholder="اكتب تعليقًا أو سؤالًا للمجموعة…"
             onChange={(e) => setComment(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && comment.trim() && !post.isPending) {
+                e.preventDefault();
+                post.mutate();
+              }
+            }}
           />
           <Button type="submit" disabled={!comment.trim() || post.isPending}>
             نشر
