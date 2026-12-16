@@ -14,7 +14,9 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "db:local": "node scripts/db-switch.mjs local",
+    "db:remote": "node scripts/db-switch.mjs remote"
   },
   "overrides": {
     "rolldown": "1.2.1",
