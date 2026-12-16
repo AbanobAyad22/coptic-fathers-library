@@ -1,13 +1,4 @@
-import {
-  Bookmark,
-  Copy,
-  Eraser,
-  ImageDown,
-  Share2,
-  StickyNote,
-  Type,
-  X,
-} from "lucide-react";
+import { Bookmark, Copy, Eraser, ImageDown, Share2, StickyNote, Type, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
