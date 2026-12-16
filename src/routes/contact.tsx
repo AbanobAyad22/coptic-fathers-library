@@ -23,11 +23,12 @@ import {
   type ContactField,
 } from "@/lib/contact";
 import { sendMessageFn } from "@/lib/contact.functions";
+import { siteUrl } from "@/lib/site";
 
 const TITLE = "تواصل معنا — مكتبة الآباء";
 const DESCRIPTION =
   "أرسل اقتراحاً أو تصحيحاً لخطأ أو بلاغاً عن حقوق نشر إلى القائمين على مكتبة الآباء.";
-const URL = "https://coptic-fathers-library.lovable.app/contact";
+const URL = siteUrl("/contact");
 
 export const Route = createFileRoute("/contact")({
   head: () => ({

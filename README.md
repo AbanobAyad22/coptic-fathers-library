@@ -58,18 +58,6 @@
 
 - الكود نظيف ومقسم لمكونات (components) قابلة لإعادة الاستخدام.
 
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://coptic-fathers-library.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/7504cd07-563c-412a-97c8-caff377ae9c5).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
 ## Development
 
 Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
@@ -80,3 +68,38 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+### Local database
+
+The schema and sample data come from `drizzle/migrations`. With Docker running:
+
+```sh
+npx supabase start -x vector,logflare,edge-runtime,imgproxy,studio,mailpit,realtime,postgres-meta
+for f in drizzle/migrations/000*.sql; do docker exec -i supabase_db_svgsaqncpukldwtnjgue psql -U postgres -v ON_ERROR_STOP=1 -q < "$f"; done
+docker exec supabase_db_svgsaqncpukldwtnjgue psql -U postgres -c "insert into storage.buckets (id,name,public) values ('images','images',false) on conflict do nothing;"
+```
+
+Put the URL and keys from `npx supabase status -o env` in an untracked `.env.local` (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` and the two `VITE_` equivalents). Restart `npm run dev` to use it; delete `.env.local` to go back to the network database in `.env`.
+
+## Docker
+
+Build the production image with the public Supabase values used by the browser bundle:
+
+```sh
+docker build \
+	--build-arg VITE_SUPABASE_URL="https://your-project.supabase.co" \
+	--build-arg VITE_SUPABASE_PUBLISHABLE_KEY="your-publishable-key" \
+	-t coptic-fathers-library .
+```
+
+Run it with the server-side Supabase values supplied at runtime:
+
+```sh
+docker run --rm -p 3000:3000 \
+	-e SUPABASE_URL="https://your-project.supabase.co" \
+	-e SUPABASE_PUBLISHABLE_KEY="your-publishable-key" \
+	-e SUPABASE_SERVICE_ROLE_KEY="your-service-role-key" \
+	coptic-fathers-library
+```
+
+Then open `http://localhost:3000`. Never pass a service-role key as a Docker build argument; it must only be provided at runtime.

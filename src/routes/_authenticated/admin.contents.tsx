@@ -81,7 +81,8 @@ function AdminContents() {
 
   const fatherName = (id: string) => fathers.find((f) => f.id === id)?.name ?? "";
   const shown = contents.filter(
-    (c) => (!fatherFilter || c.father_id === fatherFilter) && (!text || c.title.includes(text.trim())),
+    (c) =>
+      (!fatherFilter || c.father_id === fatherFilter) && (!text || c.title.includes(text.trim())),
   );
 
   const save = useMutation({
@@ -166,7 +167,11 @@ function AdminContents() {
           aria-label="بحث في العناوين"
           className="bg-card"
         />
-        <Select dir="rtl" value={fatherFilter || NONE} onValueChange={(v) => setFatherFilter(v === NONE ? "" : v)}>
+        <Select
+          dir="rtl"
+          value={fatherFilter || NONE}
+          onValueChange={(v) => setFatherFilter(v === NONE ? "" : v)}
+        >
           <SelectTrigger aria-label="تصفية حسب الأب" className="bg-card">
             <SelectValue />
           </SelectTrigger>
@@ -237,12 +242,21 @@ function AdminContents() {
             <form onSubmit={submit} className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
                 <Label htmlFor="c-title">العنوان</Label>
-                <Input id="c-title" value={form.title} onChange={(e) => set({ title: e.target.value })} required />
+                <Input
+                  id="c-title"
+                  value={form.title}
+                  onChange={(e) => set({ title: e.target.value })}
+                  required
+                />
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="flex flex-col gap-2">
                   <Label>النوع</Label>
-                  <Select dir="rtl" value={form.type} onValueChange={(v) => isContentType(v) && set({ type: v })}>
+                  <Select
+                    dir="rtl"
+                    value={form.type}
+                    onValueChange={(v) => isContentType(v) && set({ type: v })}
+                  >
                     <SelectTrigger aria-label="النوع">
                       <SelectValue />
                     </SelectTrigger>
@@ -257,7 +271,11 @@ function AdminContents() {
                 </div>
                 <div className="flex flex-col gap-2">
                   <Label>الأب</Label>
-                  <Select dir="rtl" value={form.fatherId} onValueChange={(v) => set({ fatherId: v })}>
+                  <Select
+                    dir="rtl"
+                    value={form.fatherId}
+                    onValueChange={(v) => set({ fatherId: v })}
+                  >
                     <SelectTrigger aria-label="الأب">
                       <SelectValue placeholder="اختر الأب" />
                     </SelectTrigger>
@@ -272,7 +290,11 @@ function AdminContents() {
                 </div>
                 <div className="flex flex-col gap-2">
                   <Label>الموضوع</Label>
-                  <Select dir="rtl" value={form.topicId || NONE} onValueChange={(v) => set({ topicId: v === NONE ? "" : v })}>
+                  <Select
+                    dir="rtl"
+                    value={form.topicId || NONE}
+                    onValueChange={(v) => set({ topicId: v === NONE ? "" : v })}
+                  >
                     <SelectTrigger aria-label="الموضوع">
                       <SelectValue />
                     </SelectTrigger>
@@ -298,11 +320,21 @@ function AdminContents() {
               </div>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="c-source">المصدر (اسم الكتاب أو العظة…)</Label>
-                <Input id="c-source" value={form.source} onChange={(e) => set({ source: e.target.value })} required />
+                <Input
+                  id="c-source"
+                  value={form.source}
+                  onChange={(e) => set({ source: e.target.value })}
+                  required
+                />
               </div>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="c-url">رابط المصدر (اختياري)</Label>
-                <Input id="c-url" dir="ltr" value={form.sourceUrl} onChange={(e) => set({ sourceUrl: e.target.value })} />
+                <Input
+                  id="c-url"
+                  dir="ltr"
+                  value={form.sourceUrl}
+                  onChange={(e) => set({ sourceUrl: e.target.value })}
+                />
               </div>
               <Button type="submit" disabled={save.isPending}>
                 حفظ

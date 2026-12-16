@@ -175,6 +175,31 @@
   background-image: var(--gradient-hero);
 }
 
+.hero-pattern {
+  position: relative;
+}
+.hero-pattern::before {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(oklch(1 0 0 / 12%) 1px, transparent 1px);
+  background-size: 18px 18px;
+  content: "";
+  mask-image: linear-gradient(90deg, transparent, black 35%, black 70%, transparent);
+  pointer-events: none;
+}
+.section-rule {
+  position: relative;
+}
+.section-rule::before {
+  position: absolute;
+  top: -1.75rem;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--border);
+  content: "";
+}
+
 @utility shadow-soft {
   box-shadow: var(--shadow-soft);
 }

@@ -22,6 +22,8 @@ const NAV = [
   { to: "/fathers", label: "الآباء", exact: false },
   { to: "/topics", label: "المواضيع", exact: false },
   { to: "/quotes", label: "الأقوال", exact: false },
+  { to: "/bible", label: "الكتاب المقدس", exact: false },
+  { to: "/songs", label: "التسابيح", exact: false },
   { to: "/search", label: "البحث", exact: false },
   { to: "/favorites", label: "المفضلة", exact: false },
 ] as const;

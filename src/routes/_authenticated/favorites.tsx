@@ -7,7 +7,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { CONTENT_ROW_SELECT, toItem, type ContentRow } from "@/lib/content-mapper";
 
 export const Route = createFileRoute("/_authenticated/favorites")({
-  head: () => ({ meta: [{ title: "المفضلة — مكتبة الآباء" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({
+    meta: [{ title: "المفضلة — مكتبة الآباء" }, { name: "robots", content: "noindex" }],
+  }),
   component: FavoritesPage,
 });
 

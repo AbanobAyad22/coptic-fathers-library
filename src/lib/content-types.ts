@@ -65,6 +65,17 @@ export type HomeDTO = {
   dailyQuote: ContentItemDTO | null;
 };
 
+export type AssistantReplyDTO = {
+  items: ContentItemDTO[];
+  /** True when nothing matched exactly and the filters were loosened. */
+  relaxed: boolean;
+  suggestions: ContentItemDTO[];
+  fatherName: string | null;
+  topicName: string | null;
+  type: ContentType | null;
+  wantsRecent: boolean;
+};
+
 export function formatYears(birth: number | null, repose: number | null): string {
   if (birth && repose) return `${birth} – ${repose}`;
   if (birth) return `مواليد ${birth}`;

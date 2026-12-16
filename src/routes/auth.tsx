@@ -120,7 +120,13 @@ function AuthPage() {
         {mode === "signup" && (
           <div className="flex flex-col gap-2">
             <Label htmlFor="name">الاسم</Label>
-            <Input id="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />
+            <Input
+              id="name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={80}
+              required
+            />
           </div>
         )}
         <div className="flex flex-col gap-2">

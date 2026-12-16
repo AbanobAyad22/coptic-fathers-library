@@ -3,11 +3,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { EmptyState, PageContainer, RouteError, RouteNotFound } from "@/components/PageStates";
 import { topicsWithCountsQuery } from "@/lib/queries";
+import { siteUrl } from "@/lib/site";
 
 const TITLE = "المواضيع — مكتبة الآباء";
 const DESCRIPTION =
   "تصفح محتوى مكتبة الآباء حسب الموضوع: الصلاة، التوبة، المحبة، الصوم، الاتضاع، الرجاء، الكتاب المقدس والصليب.";
-const URL = "https://coptic-fathers-library.lovable.app/topics";
+const URL = siteUrl("/topics");
 
 export const Route = createFileRoute("/topics/")({
   loader: async ({ context }) => {

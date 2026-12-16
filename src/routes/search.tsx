@@ -12,7 +12,8 @@ import { Input } from "@/components/ui/input";
 import { CONTENT_TYPES, CONTENT_TYPE_LABELS } from "@/lib/content-types";
 import { fathersQuery, searchQuery, topicsQuery } from "@/lib/queries";
 
-const DESCRIPTION = "ابحث بالكلمات داخل كل محتوى مكتبة الآباء، مع فلاتر للأب ونوع المحتوى والموضوع.";
+const DESCRIPTION =
+  "ابحث بالكلمات داخل كل محتوى مكتبة الآباء، مع فلاتر للأب ونوع المحتوى والموضوع.";
 
 export const Route = createFileRoute("/search")({
   validateSearch: z.object({
@@ -20,12 +21,14 @@ export const Route = createFileRoute("/search")({
     father: z.string().default("").catch(""),
     type: z.string().default("").catch(""),
     topic: z.string().default("").catch(""),
+    limit: z.number().int().min(60).max(240).default(60).catch(60),
   }),
   loaderDeps: ({ search }) => ({
     q: search.q,
     father: search.father,
     type: search.type,
     topic: search.topic,
+    limit: search.limit,
   }),
   loader: async ({ context, deps }) => {
     await Promise.all([
@@ -60,7 +63,7 @@ function SearchPage() {
   useEffect(() => setText(filters.q), [filters.q]);
 
   function update(patch: Partial<typeof filters>) {
-    void navigate({ to: ".", search: (prev) => ({ ...prev, ...patch }), replace: true });
+    void navigate({ to: ".", search: (prev) => ({ ...prev, limit: 60, ...patch }), replace: true });
   }
 
   function submit(e: FormEvent) {
@@ -121,6 +124,23 @@ function SearchPage() {
           </div>
         )}
       </div>
+      {results.length >= filters.limit && filters.limit < 240 && (
+        <div className="mt-6 text-center">
+          <Button
+            variant="outline"
+            onClick={() =>
+              void navigate({
+                to: ".",
+                search: (prev) => ({ ...prev, limit: Math.min(filters.limit + 60, 240) }),
+                replace: true,
+                resetScroll: false,
+              })
+            }
+          >
+            عرض المزيد
+          </Button>
+        </div>
+      )}
     </PageContainer>
   );
 }

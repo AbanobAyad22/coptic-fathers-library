@@ -1,13 +1,18 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ExternalLink } from "lucide-react";
+import { useEffect } from "react";
 
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { RouteError, RouteNotFound } from "@/components/PageStates";
+import { ReadingProgress } from "@/components/ReadingProgress";
+import { RelatedContent } from "@/components/RelatedContent";
 import { ShareButton } from "@/components/ShareButton";
+import { TableOfContents } from "@/components/TableOfContents";
 import { Badge } from "@/components/ui/badge";
 import { CONTENT_TYPE_SINGULAR } from "@/lib/content-types";
 import { contentQuery } from "@/lib/queries";
+import { recordView } from "@/lib/reading-history";
 
 export const Route = createFileRoute("/content/$id")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(contentQuery(params.id)),
@@ -26,6 +31,20 @@ export const Route = createFileRoute("/content/$id")({
         { property: "og:type", content: "article" },
         { name: "twitter:card", content: "summary_large_image" },
       ],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Article",
+            headline: loaderData.title,
+            inLanguage: "ar",
+            datePublished: loaderData.createdAt,
+            author: { "@type": "Person", name: loaderData.fatherName },
+            ...(loaderData.source ? { isBasedOn: loaderData.source } : {}),
+          }).replace(/</g, "\\u003c"),
+        },
+      ],
     };
   },
   component: ContentPage,
@@ -37,15 +56,36 @@ function isHttpUrl(value: string | null): value is string {
   return !!value && /^https?:\/\//i.test(value);
 }
 
+function readingMinutes(html: string): number {
+  const words = html
+    .replace(/<[^>]*>/g, " ")
+    .split(/\s+/)
+    .filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
+}
+
 function ContentPage() {
   const { id } = Route.useParams();
   const { data: item } = useSuspenseQuery(contentQuery(id));
-  const date = new Intl.DateTimeFormat("ar-EG", { dateStyle: "long", timeZone: "Africa/Cairo" }).format(
-    new Date(item.createdAt),
-  );
+  const date = new Intl.DateTimeFormat("ar-EG", {
+    dateStyle: "long",
+    timeZone: "Africa/Cairo",
+  }).format(new Date(item.createdAt));
+  const minutes = readingMinutes(item.html);
+
+  useEffect(() => {
+    recordView({
+      id: item.id,
+      title: item.title,
+      type: item.type,
+      fatherSlug: item.fatherSlug,
+      fatherName: item.fatherName,
+    });
+  }, [item.id, item.title, item.type, item.fatherSlug, item.fatherName]);
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:py-10">
+      <ReadingProgress />
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="secondary">{CONTENT_TYPE_SINGULAR[item.type]}</Badge>
         {item.topicName && item.topicSlug && (
@@ -65,18 +105,24 @@ function ContentPage() {
           {item.fatherName}
         </Link>
         <span> · أُضيف في {date}</span>
+        <span> · {minutes} د للقراءة</span>
       </p>
 
+      <TableOfContents containerId="article-body" html={item.html} />
+
       <article
+        id="article-body"
         className="rich-text reading mt-8 border-t pt-8"
         dangerouslySetInnerHTML={{ __html: item.html }}
       />
 
       <aside className="mt-8 rounded-xl border bg-card p-4 text-sm">
-        <p>
-          <span className="font-bold">المصدر: </span>
-          {item.source || "غير مذكور"}
-        </p>
+        {item.source && (
+          <p>
+            <span className="font-bold">المصدر: </span>
+            {item.source}
+          </p>
+        )}
         {isHttpUrl(item.sourceUrl) && (
           <a
             href={item.sourceUrl}
@@ -94,6 +140,8 @@ function ContentPage() {
         <ShareButton title={item.title} text={`${item.title} — ${item.fatherName}`} />
         <FavoriteButton contentId={item.id} />
       </div>
+
+      <RelatedContent fatherSlug={item.fatherSlug} excludeId={item.id} />
     </div>
   );
 }

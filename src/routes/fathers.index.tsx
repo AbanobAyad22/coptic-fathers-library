@@ -4,11 +4,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { FatherCard } from "@/components/FatherCard";
 import { EmptyState, PageContainer, RouteError, RouteNotFound } from "@/components/PageStates";
 import { fathersWithCountsQuery } from "@/lib/queries";
+import { siteUrl } from "@/lib/site";
 
 const TITLE = "الآباء — مكتبة الآباء";
 const DESCRIPTION =
   "تعرّف على آباء الكنيسة القبطية المعاصرين في مكتبة الآباء، وتصفح كتب وعظات ومقالات وتأملات وأقوال كل أب.";
-const URL = "https://coptic-fathers-library.lovable.app/fathers";
+const URL = siteUrl("/fathers");
 
 export const Route = createFileRoute("/fathers/")({
   loader: async ({ context }) => {

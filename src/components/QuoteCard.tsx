@@ -8,7 +8,13 @@ import type { ContentItemDTO } from "@/lib/content-types";
 import { renderQuoteImage } from "@/lib/quote-image";
 import { cn } from "@/lib/utils";
 
-export function QuoteCard({ quote, featured = false }: { quote: ContentItemDTO; featured?: boolean }) {
+export function QuoteCard({
+  quote,
+  featured = false,
+}: {
+  quote: ContentItemDTO;
+  featured?: boolean;
+}) {
   const [busy, setBusy] = useState(false);
   const attribution = `— ${quote.fatherName}${quote.source ? ` (${quote.source})` : ""}`;
 

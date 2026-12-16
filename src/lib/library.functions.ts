@@ -10,6 +10,7 @@ import {
   listFathersWithCounts,
   listTopics,
   listTopicsWithCounts,
+  assistantReply,
   searchContents,
 } from "./library.server";
 
@@ -44,8 +45,18 @@ const searchSchema = z.object({
   father: z.string().max(120),
   type: z.string().max(40),
   topic: z.string().max(120),
+  limit: z.number().int().min(1).max(240).optional(),
 });
 
 export const searchContentsFn = createServerFn({ method: "GET" })
   .inputValidator((d) => searchSchema.parse(d))
   .handler(async ({ data }) => searchContents(data));
+
+const assistantSchema = z.object({
+  q: z.string().max(200),
+  recent: z.array(z.object({ id: z.string().uuid(), fatherSlug: z.string().max(120) })).max(30),
+});
+
+export const assistantFn = createServerFn({ method: "GET" })
+  .inputValidator((d) => assistantSchema.parse(d))
+  .handler(async ({ data }) => assistantReply(data));

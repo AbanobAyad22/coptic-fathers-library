@@ -8,6 +8,7 @@ import { EmptyState, PageContainer, RouteError, RouteNotFound } from "@/componen
 import { QuoteCard } from "@/components/QuoteCard";
 import { CONTENT_TYPES, CONTENT_TYPE_LABELS } from "@/lib/content-types";
 import { fathersQuery, searchQuery, topicQuery } from "@/lib/queries";
+import { siteUrl } from "@/lib/site";
 
 const topicFilters = (topic: string, father: string, type: string) => ({
   q: "",
@@ -38,7 +39,7 @@ export const Route = createFileRoute("/topics/$slug")({
     }
     const title = `${loaderData.topic.name} — مواضيع مكتبة الآباء`;
     const description = `ما قاله آباء الكنيسة القبطية المعاصرون عن ${loaderData.topic.name}: كتب، عظات، مقالات، تأملات وأقوال مع ذكر المصدر.`;
-    const url = `https://coptic-fathers-library.lovable.app/topics/${params.slug}`;
+    const url = siteUrl(`/topics/${params.slug}`);
     return {
       meta: [
         { title },

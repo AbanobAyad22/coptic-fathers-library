@@ -19,6 +19,7 @@ const TABS = [
   { to: "/admin/contents", label: "المحتوى" },
   { to: "/admin/topics", label: "الموضوعات" },
   { to: "/admin/messages", label: "الرسائل" },
+  { to: "/admin/editors", label: "المحررون" },
 ] as const;
 
 function AdminLayout() {

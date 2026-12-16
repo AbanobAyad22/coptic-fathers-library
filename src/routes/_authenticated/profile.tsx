@@ -49,7 +49,11 @@ function ProfilePage() {
     mutationFn: async () => {
       const { error } = await supabase
         .from("profiles")
-        .update({ display_name: name.trim(), avatar_url: avatarUrl, updated_at: new Date().toISOString() })
+        .update({
+          display_name: name.trim(),
+          avatar_url: avatarUrl,
+          updated_at: new Date().toISOString(),
+        })
         .eq("id", user.id);
       if (error) throw error;
     },

@@ -1,5 +1,14 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import {
+  BookOpen,
+  FileText,
+  Mic,
+  Quote,
+  ScrollText,
+  Sparkles,
+  type LucideIcon,
+} from "lucide-react";
 import { z } from "zod";
 
 import { ContentCard } from "@/components/ContentCard";
@@ -7,10 +16,30 @@ import { FatherAvatar } from "@/components/FatherAvatar";
 import { EmptyState, PageContainer, RouteError, RouteNotFound } from "@/components/PageStates";
 import { QuoteCard } from "@/components/QuoteCard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CONTENT_TYPES, CONTENT_TYPE_LABELS, formatYears } from "@/lib/content-types";
+import {
+  CONTENT_TYPES,
+  CONTENT_TYPE_LABELS,
+  formatYears,
+  type ContentType,
+} from "@/lib/content-types";
 import { fatherPageQuery } from "@/lib/queries";
 
 const LIFE = "life";
+
+const TAB_ICONS: Record<ContentType, LucideIcon> = {
+  book: BookOpen,
+  sermon: Mic,
+  article: FileText,
+  meditation: Sparkles,
+  quote: Quote,
+};
+
+const PILL =
+  "group h-10 gap-2 rounded-full border bg-card px-4 text-sm font-semibold text-muted-foreground shadow-none hover:border-gold/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-0 data-[state=active]:border-primary data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md";
+const COUNT =
+  "rounded-full bg-muted px-1.5 text-xs tabular-nums text-muted-foreground group-data-[state=active]:bg-white/20 group-data-[state=active]:text-primary-foreground";
+const PANEL =
+  "mt-5 duration-300 animate-in fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none";
 
 export const Route = createFileRoute("/fathers/$slug")({
   validateSearch: z.object({ tab: z.string().default("").catch("") }),
@@ -53,7 +82,12 @@ function FatherPage() {
   return (
     <PageContainer>
       <header className="flex flex-col items-center gap-5 text-center sm:flex-row sm:items-start sm:text-right">
-        <FatherAvatar name={father.name} imageUrl={father.imageUrl} className="w-32 sm:w-36" priority />
+        <FatherAvatar
+          name={father.name}
+          imageUrl={father.imageUrl}
+          className="w-32 sm:w-36"
+          priority
+        />
         <div className="min-w-0">
           <h1 className="text-2xl font-bold leading-snug sm:text-3xl">{father.name}</h1>
           {years && <p className="mt-1 text-sm font-semibold text-gold">{years}</p>}
@@ -67,14 +101,21 @@ function FatherPage() {
         onValueChange={(value) => void navigate({ to: ".", search: { tab: value }, replace: true })}
         className="mt-8"
       >
-        <div className="-mx-4 overflow-x-auto px-4">
-          <TabsList className="h-11 w-max">
-            {CONTENT_TYPES.map((type) => (
-              <TabsTrigger key={type} value={type} className="px-4 py-1.5">
-                {CONTENT_TYPE_LABELS[type]}
-              </TabsTrigger>
-            ))}
-            <TabsTrigger value={LIFE} className="px-4 py-1.5">
+        <div className="-mx-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <TabsList className="h-auto w-max gap-2 bg-transparent p-0">
+            {CONTENT_TYPES.map((type) => {
+              const Icon = TAB_ICONS[type];
+              const count = contents.filter((c) => c.type === type).length;
+              return (
+                <TabsTrigger key={type} value={type} className={PILL}>
+                  <Icon className="size-4" aria-hidden />
+                  {CONTENT_TYPE_LABELS[type]}
+                  <span className={COUNT}>{count}</span>
+                </TabsTrigger>
+              );
+            })}
+            <TabsTrigger value={LIFE} className={PILL}>
+              <ScrollText className="size-4" aria-hidden />
               قصة حياته
             </TabsTrigger>
           </TabsList>
@@ -83,7 +124,7 @@ function FatherPage() {
         {CONTENT_TYPES.map((type) => {
           const items = contents.filter((c) => c.type === type);
           return (
-            <TabsContent key={type} value={type} className="mt-5">
+            <TabsContent key={type} value={type} className={PANEL}>
               {items.length === 0 ? (
                 <EmptyState>{`لا توجد ${CONTENT_TYPE_LABELS[type]} مضافة بعد.`}</EmptyState>
               ) : (
@@ -101,7 +142,7 @@ function FatherPage() {
           );
         })}
 
-        <TabsContent value={LIFE} className="mt-5">
+        <TabsContent value={LIFE} className={PANEL}>
           {lifeStoryHtml ? (
             <article
               className="rich-text reading rounded-xl border bg-card p-5"

@@ -38,7 +38,7 @@ export function toItem(r: ContentRow): ContentItemDTO {
     title: r.title,
     type: r.type,
     excerpt: text.length > limit ? `${text.slice(0, limit)}…` : text,
-    source: r.source,
+    source: r.source.includes("نص تجريبي") ? "" : r.source,
     sourceUrl: r.source_url,
     createdAt: r.created_at,
     fatherName: r.father?.name ?? "",

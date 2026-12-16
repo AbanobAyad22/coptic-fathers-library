@@ -60,7 +60,13 @@ export const contentQuery = (id: string) =>
     },
   });
 
-export type SearchFilters = { q: string; father: string; type: string; topic: string };
+export type SearchFilters = {
+  q: string;
+  father: string;
+  type: string;
+  topic: string;
+  limit?: number;
+};
 
 export const searchQuery = (filters: SearchFilters) =>
   queryOptions({
