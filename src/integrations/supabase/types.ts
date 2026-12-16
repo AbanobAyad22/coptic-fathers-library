@@ -536,6 +536,14 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: { group_id: string; group_name: string; content_title: string }[];
       };
+      record_content_view: {
+        Args: { _id: string };
+        Returns: undefined;
+      };
+      most_read_contents: {
+        Args: { _type?: string; _limit?: number };
+        Returns: { content_id: string; views: number }[];
+      };
       mark_group_read: {
         Args: { _group: string };
         Returns: undefined;

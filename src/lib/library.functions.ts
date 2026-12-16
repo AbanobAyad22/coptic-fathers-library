@@ -11,6 +11,7 @@ import {
   listTopics,
   listTopicsWithCounts,
   assistantReply,
+  recordContentView,
   searchContents,
 } from "./library.server";
 
@@ -60,3 +61,10 @@ const assistantSchema = z.object({
 export const assistantFn = createServerFn({ method: "GET" })
   .inputValidator((d) => assistantSchema.parse(d))
   .handler(async ({ data }) => assistantReply(data));
+
+export const recordViewFn = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data }) => {
+    await recordContentView(data.id);
+    return { ok: true };
+  });

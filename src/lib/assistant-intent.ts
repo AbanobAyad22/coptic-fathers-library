@@ -21,6 +21,9 @@ const TYPE_WORDS: Record<ContentType, string[]> = {
 };
 
 const RECENT_WORDS = ["موخرا", "قرات", "قراته", "قرانا", "تصفحت", "تصفحته", "اخيرا"];
+const POPULAR_WORDS = ["اكتر", "اكثر", "الاكتر", "الاكثر", "شائع", "شعبيه", "مشهور"];
+const READ_LISTEN = /(?:تقر[يا]|يقر[يا]|تسمع|يسمع|يستمع|استماع|مسموع|مقروء|قراءه)/;
+
 const SUGGEST_WORDS = [
   "اقتراح",
   "اقتراحات",
@@ -120,6 +123,8 @@ export type Intent = {
   type: ContentType | null;
   wantsRecent: boolean;
   wantsSuggestions: boolean;
+  /** Asks for the most read item ("أكثر كتاب يُقرأ"). */
+  wantsPopular: boolean;
   /** Folded words that are left once command words are removed. */
   tokens: string[];
 };
@@ -138,6 +143,9 @@ export function parseIntent(raw: string): Intent {
   let type: ContentType | null = null;
   let wantsRecent = false;
   let wantsSuggestions = false;
+  let popularWord = false;
+  let readWord = false;
+  const held: string[] = [];
   const tokens: string[] = [];
 
   for (const word of words) {
@@ -149,13 +157,22 @@ export function parseIntent(raw: string): Intent {
       type ??= matchedType;
     } else if (RECENT_WORDS.includes(word)) {
       wantsRecent = true;
+    } else if (POPULAR_WORDS.includes(word)) {
+      popularWord = true;
+      held.push(word);
+    } else if (READ_LISTEN.test(word) && !RECENT_WORDS.includes(word)) {
+      readWord = true;
+      held.push(word);
     } else if (SUGGEST_WORDS.includes(word)) {
       wantsSuggestions = true;
     } else if (!STOPWORDS.has(word) && !FATHER_TITLES.has(word)) {
       tokens.push(word);
     }
   }
-  return { type, wantsRecent, wantsSuggestions, tokens };
+  const wantsPopular = popularWord && (readWord || type !== null) && !wantsRecent;
+  // Without a "most read" request these are ordinary search words.
+  if (!wantsPopular) tokens.push(...held);
+  return { type, wantsRecent, wantsSuggestions, wantsPopular, tokens };
 }
 
 /** Name words of a father that can identify him in a question, without titles like "القمص". */

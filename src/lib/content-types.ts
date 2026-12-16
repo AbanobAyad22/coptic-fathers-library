@@ -74,6 +74,8 @@ export type AssistantReplyDTO = {
   topicName: string | null;
   type: ContentType | null;
   wantsRecent: boolean;
+  /** True when `items` are the most read ones, in order. */
+  popular: boolean;
 };
 
 export function formatYears(birth: number | null, repose: number | null): string {

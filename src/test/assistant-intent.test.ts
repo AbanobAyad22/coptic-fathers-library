@@ -20,6 +20,16 @@ describe("parseIntent", () => {
     expect(intent.tokens).toEqual([]);
   });
 
+  it("detects a request for the most read item", () => {
+    const book = parseIntent("ايه اكتر كتاب بيتقري في الصفحة");
+    expect(book.wantsPopular).toBe(true);
+    expect(book.type).toBe("book");
+    const sermon = parseIntent("ايه العظة اللي بتتسمع كل شويه اكتر");
+    expect(sermon.wantsPopular).toBe(true);
+    expect(sermon.type).toBe("sermon");
+    expect(parseIntent("كتب عن القراءة").wantsPopular).toBe(false);
+  });
+
   it("detects a request for suggestions", () => {
     expect(parseIntent("اقترح لي شيئاً").wantsSuggestions).toBe(true);
   });

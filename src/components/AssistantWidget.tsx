@@ -56,6 +56,12 @@ function describe(reply: AssistantReplyDTO): string {
   if (reply.fatherName) parts.push(`من ${reply.fatherName}`);
   if (reply.topicName) parts.push(`عن ${reply.topicName}`);
   const scope = parts.length > 0 ? ` (${parts.join(" ")})` : "";
+  if (reply.popular) {
+    const kind = reply.type ? ` ${CONTENT_TYPE_LABELS[reply.type]}` : "";
+    return reply.items.length === 0
+      ? "لا توجد بيانات قراءة كافية بعد. سيظهر الترتيب عندما يقرأ الزوار المحتوى."
+      : `الأكثر قراءةً${kind} في المكتبة (مرتبة من الأعلى):`;
+  }
   if (reply.items.length === 0) return "لم أجد نتائج مطابقة. جرّب كلمات أخرى.";
   if (reply.relaxed) return `لم أجد تطابقًا تامًا${scope}، وهذه أقرب ما في المكتبة:`;
   return `وجدت ${reply.items.length} من النتائج${scope}:`;
@@ -194,7 +200,7 @@ export function AssistantWidget() {
         bot.items = reply.suggestions;
       }
       setMessages((m) => [...m, bot]);
-      if (!intent.wantsRecent) {
+      if (!intent.wantsRecent && !intent.wantsPopular) {
         void bibleAssistantFn({ data: { q } })
           .then((bible) => {
             if (bible.kind !== "search" || bible.verses.length === 0) return;
@@ -213,7 +219,7 @@ export function AssistantWidget() {
           .catch(() => undefined);
       }
       const ids = [...bot.items, ...bot.suggestions].map((e) => e.id).slice(0, 5);
-      if (!intent.wantsRecent) {
+      if (!intent.wantsRecent && !intent.wantsPopular) {
         void aiSummaryFn({ data: { q, ids } })
           .then(({ text: summary }) => {
             if (!summary) return;

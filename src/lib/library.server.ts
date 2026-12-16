@@ -4,6 +4,7 @@ import { FilterXSS } from "xss";
 import type { Database } from "@/integrations/supabase/types";
 import {
   isContentType,
+  type ContentType,
   type AssistantReplyDTO,
   type ContentDetailDTO,
   type ContentItemDTO,
@@ -244,8 +245,40 @@ export type AssistantInput = {
   recent: { id: string; fatherSlug: string }[];
 };
 
+export async function recordContentView(id: string): Promise<void> {
+  await publicDb().rpc("record_content_view", { _id: id });
+}
+
+async function mostReadItems(type: ContentType | null): Promise<ContentItemDTO[]> {
+  const db = publicDb();
+  const { data: top } = await db.rpc("most_read_contents", {
+    ...(type ? { _type: type } : {}),
+    _limit: 5,
+  });
+  const ids = (top ?? []).map((r) => r.content_id);
+  if (ids.length === 0) return [];
+  const { data } = await db.from("contents").select(contentSelect()).in("id", ids);
+  const byId = new Map(rows(data).map((r) => [r.id, r]));
+  return ids.flatMap((id) => {
+    const row = byId.get(id);
+    return row ? [toItem(row)] : [];
+  });
+}
+
 export async function assistantReply(input: AssistantInput): Promise<AssistantReplyDTO> {
   const intent = parseIntent(input.q);
+  if (intent.wantsPopular) {
+    return {
+      items: await mostReadItems(intent.type),
+      relaxed: false,
+      suggestions: [],
+      fatherName: null,
+      topicName: null,
+      type: intent.type,
+      wantsRecent: false,
+      popular: true,
+    };
+  }
   const [fathers, topics] = await Promise.all([listFathers(), listTopics()]);
 
   const matchedFathers = fathers.filter((f) =>
@@ -348,5 +381,6 @@ export async function assistantReply(input: AssistantInput): Promise<AssistantRe
     topicName: matchedTopic?.name ?? null,
     type: intent.type,
     wantsRecent: intent.wantsRecent,
+    popular: false,
   };
 }

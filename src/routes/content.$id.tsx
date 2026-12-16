@@ -15,6 +15,7 @@ import { CONTENT_TYPE_SINGULAR } from "@/lib/content-types";
 import { SaveNote } from "@/components/SaveNote";
 import { ShareSelection } from "@/components/ShareSelection";
 import { StartGroup } from "@/components/StartGroup";
+import { recordViewFn } from "@/lib/library.functions";
 import { contentQuery } from "@/lib/queries";
 import { getProgress, recordView, saveProgress } from "@/lib/reading-history";
 
@@ -89,6 +90,18 @@ function ContentPage() {
       fatherName: item.fatherName,
     });
   }, [item.id, item.title, item.type, item.fatherSlug, item.fatherName]);
+
+  useEffect(() => {
+    // Count one read per browser session so refreshing does not inflate the number.
+    const key = `viewed:${item.id}`;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+    } catch {
+      return;
+    }
+    void recordViewFn({ data: { id: item.id } }).catch(() => undefined);
+  }, [item.id]);
 
   useEffect(() => {
     const article = document.getElementById("article-body");
