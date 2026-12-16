@@ -10,7 +10,6 @@ import { ReadingProgress } from "@/components/ReadingProgress";
 import { RelatedContent } from "@/components/RelatedContent";
 import { ShareButton } from "@/components/ShareButton";
 import { TableOfContents } from "@/components/TableOfContents";
-import { ReadAloud } from "@/components/ReadAloud";
 import { Badge } from "@/components/ui/badge";
 import { CONTENT_TYPE_SINGULAR } from "@/lib/content-types";
 import { contentQuery } from "@/lib/queries";
@@ -142,11 +141,6 @@ function ContentPage() {
         <ShareButton title={item.title} text={`${item.title} — ${item.fatherName}`} />
         <FavoriteButton contentId={item.id} />
         <AddToCollection contentId={item.id} />
-        <ReadAloud
-          getText={() =>
-            `${item.title}. ${document.getElementById("article-body")?.innerText ?? ""}`
-          }
-        />
       </div>
 
       <RelatedContent fatherSlug={item.fatherSlug} excludeId={item.id} />
