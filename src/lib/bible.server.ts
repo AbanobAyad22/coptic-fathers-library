@@ -116,13 +116,10 @@ const ASSISTANT_VERSES = 5;
 export async function bibleAssistant(q: string): Promise<BibleAssistantReply> {
   const parsed = parseBibleQuery(q);
   if (!parsed) {
-    // A pasted quote has no "bible" keyword: treat a long phrase as a verse lookup if it matches few verses.
-    const wordCount = q.split(/\s+/).filter(Boolean).length;
-    if (wordCount >= 4) {
-      const { hits } = await searchBible(q);
-      if (hits.length > 0 && hits.length <= ASSISTANT_VERSES) {
-        return { kind: "search", ref: null, verses: hits, truncated: false };
-      }
+    // No "bible" keyword (a pasted quote or a rare word): still show verses when only a few match.
+    const { hits } = await searchBible(q);
+    if (hits.length > 0 && hits.length <= ASSISTANT_VERSES) {
+      return { kind: "search", ref: null, verses: hits, truncated: false };
     }
     return { kind: "none", ref: null, verses: [], truncated: false };
   }

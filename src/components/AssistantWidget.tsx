@@ -196,6 +196,24 @@ export function AssistantWidget() {
         bot.items = reply.suggestions;
       }
       setMessages((m) => [...m, bot]);
+      if (!intent.wantsRecent) {
+        void bibleAssistantFn({ data: { q } })
+          .then((bible) => {
+            if (bible.kind !== "search" || bible.verses.length === 0) return;
+            setMessages((m) => [
+              ...m,
+              {
+                role: "bot",
+                text: "وجدت هذه الآيات:",
+                items: [],
+                suggestions: [],
+                suggestionsTitle: "",
+                verses: bible.verses,
+              },
+            ]);
+          })
+          .catch(() => undefined);
+      }
       const ids = [...bot.items, ...bot.suggestions].map((e) => e.id).slice(0, 5);
       if (!intent.wantsRecent && ids.length > 0) {
         void aiSummaryFn({ data: { q, ids } })
