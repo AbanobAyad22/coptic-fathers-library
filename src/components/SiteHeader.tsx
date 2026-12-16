@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { AArrowDown, AArrowUp, Menu, Moon, Sun, User } from "lucide-react";
 import { useState } from "react";
 
+import { CopticWord } from "@/components/CopticWord";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -92,7 +93,10 @@ export function SiteHeader() {
 
         <Link to="/" className="flex min-w-0 items-center gap-2 font-bold">
           <Logo />
-          <span className="truncate text-lg">مكتبة الآباء</span>
+          <span className="flex min-w-0 flex-col leading-tight">
+            <span className="truncate text-lg">مكتبة الآباء</span>
+            <CopticWord className="h-3 w-auto self-start text-gold" />
+          </span>
         </Link>
 
         <nav aria-label="القائمة الرئيسية" className="mr-6 hidden items-center gap-1 lg:flex">
