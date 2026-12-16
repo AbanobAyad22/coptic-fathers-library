@@ -50,7 +50,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-gold/20 bg-background/80 shadow-sm backdrop-blur-xl supports-[backdrop-filter]:bg-background/70">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-3 sm:px-4">
+      <div className="mx-auto flex h-14 max-w-6xl lg:h-16 items-center gap-2 px-3 sm:px-4">
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
           <SheetTrigger asChild>
             <Button

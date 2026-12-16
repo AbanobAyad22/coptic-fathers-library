@@ -257,7 +257,7 @@ export function AssistantWidget() {
         <div
           role="dialog"
           aria-label="مساعد المكتبة"
-          className="fixed bottom-20 left-4 z-40 flex h-[min(34rem,calc(100vh-7rem))] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border bg-card shadow-2xl duration-200 animate-in fade-in-0 slide-in-from-bottom-4 motion-reduce:animate-none"
+          className="fixed bottom-36 left-4 z-40 flex h-[min(34rem,calc(100vh-11rem))] w-[min(24rem,calc(100vw-2rem))] flex-col lg:bottom-20 lg:h-[min(34rem,calc(100vh-7rem))] overflow-hidden rounded-2xl border bg-card shadow-2xl duration-200 animate-in fade-in-0 slide-in-from-bottom-4 motion-reduce:animate-none"
         >
           <header className="flex items-center gap-2 bg-primary px-4 py-3 text-primary-foreground">
             <Sparkles className="size-5 text-gold" aria-hidden />
@@ -397,7 +397,7 @@ export function AssistantWidget() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={open ? "إغلاق المساعد" : "فتح مساعد المكتبة"}
-        className="fixed bottom-4 left-4 z-40 h-12 gap-2 rounded-full px-5 shadow-lg"
+        className="fixed bottom-20 left-4 z-40 h-12 gap-2 rounded-full px-5 shadow-lg lg:bottom-4"
       >
         <Sparkles className="size-5 text-gold" aria-hidden />
         <span className="font-bold">المساعد</span>

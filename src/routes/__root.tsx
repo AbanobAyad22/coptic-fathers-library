@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { AssistantWidget } from "@/components/AssistantWidget";
+import { BottomNav } from "@/components/BottomNav";
 import { BibleSync } from "@/components/BibleSync";
 import { SiteFooter } from "@/components/SiteFooter";
 import { installErrorReporting } from "@/lib/error-report";
@@ -91,7 +92,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#1e3a5f" },
       { title: "مكتبة الآباء" },
       { name: "description", content: DESCRIPTION },
@@ -163,13 +164,14 @@ function RootComponent() {
             تخطَّ إلى المحتوى
           </a>
           <SiteHeader />
-          <main id="main" tabIndex={-1} className="flex-1 outline-none">
+          <main id="main" tabIndex={-1} className="flex-1 pb-20 outline-none lg:pb-0">
             <Outlet />
           </main>
           <SiteFooter />
         </div>
         <Toaster position="top-center" dir="rtl" />
         <BibleSync />
+        <BottomNav />
         <AssistantWidget />
       </AuthProvider>
     </QueryClientProvider>
