@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Check, Copy, Flame, Trash2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { EmptyState, PageContainer } from "@/components/PageStates";
@@ -62,7 +62,6 @@ function GroupPage() {
   const posts = useQuery({
     queryKey: ["group-posts", id],
     enabled: !!group.data,
-    refetchInterval: 3000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("group_posts")
@@ -73,6 +72,32 @@ function GroupPage() {
       return data;
     },
   });
+
+  const groupFound = !!group.data;
+  useEffect(() => {
+    if (!groupFound) return;
+    const refetch = () => {
+      void queryClient.invalidateQueries({ queryKey: ["group-posts", id] });
+      void queryClient.invalidateQueries({ queryKey: ["group-members", id] });
+    };
+    const filter = `group_id=eq.${id}`;
+    const channel = supabase
+      .channel(`group-${id}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "group_posts", filter },
+        refetch,
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "group_progress", filter },
+        refetch,
+      )
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [groupFound, id, queryClient]);
 
   const sections = useMemo(() => extractSections(content.data?.html ?? ""), [content.data]);
   const titleOf = (key: string | null) => sections.find((s) => s.key === key)?.title;
@@ -286,7 +311,7 @@ function GroupPage() {
       <section className="mt-6 space-y-3">
         <h2 className="font-bold">النقاش والدردشة</h2>
         <p className="text-xs text-muted-foreground">
-          تتحدّث الرسائل تلقائيًا كل بضع ثوانٍ. Enter للإرسال، وShift+Enter لسطر جديد.
+          تصل رسائل الأعضاء فورًا. Enter للإرسال، وShift+Enter لسطر جديد.
         </p>
         <form
           className="space-y-2"
