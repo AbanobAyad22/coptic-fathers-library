@@ -36,6 +36,13 @@
       "when": 1797480471686,
       "tag": "0004_editor_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797566871686,
+      "tag": "0005_oauth_profile_name",
+      "breakpoints": true
     }
   ]
 }

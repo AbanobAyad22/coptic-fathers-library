@@ -121,3 +121,15 @@ Copy `.env.example` and fill only what you need:
 ## Database changes
 
 Schema lives in `drizzle/migrations/`. Apply a new file to your Supabase database with `psql` or the Supabase SQL editor. Migration `0003` adds Bible sync and collections tables.
+
+## Google and Facebook sign-in
+
+The buttons are on `/auth`. They work once the providers are enabled in your Supabase project (dashboard → Authentication → Providers):
+
+1. **Google:** create an OAuth client in Google Cloud Console (type Web). Add Supabase's callback `https://<project>.supabase.co/auth/v1/callback` as an authorized redirect URI, then paste the client ID and secret into Supabase.
+2. **Facebook:** create an app in Meta for Developers, add Facebook Login, add the same callback URL, then paste the app ID and secret into Supabase.
+3. In Authentication → URL Configuration, set the Site URL to your site address and add it to the redirect URLs.
+
+Locally, fill the keys in `supabase/.env`, set `enabled = true` in `supabase/config.toml`, and run `npx supabase stop && npx supabase start`.
+
+Anyone who signs in this way can use favorites, collections and the Bible highlights and notes immediately. Editing the library still needs the owner's approval.
