@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, BookMarked, BookOpen, Library, Quote } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import { BookOpen } from "lucide-react";
+import type { CSSProperties } from "react";
 
 import { FatherAvatar } from "@/components/FatherAvatar";
 import { EmptyState, RouteError, RouteNotFound } from "@/components/PageStates";
@@ -81,18 +81,6 @@ function Index() {
       </section>
 
       <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-10 sm:px-6 lg:px-8">
-        <nav aria-label="استكشف المكتبة" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <LinkTile
-            to="/fathers"
-            icon={<Library />}
-            title="الآباء"
-            detail={`${data.fathers.length} أب`}
-          />
-          <LinkTile to="/quotes" icon={<Quote />} title="الأقوال" detail="كلمات للتأمل" />
-          <LinkTile to="/bible" icon={<BookMarked />} title="الكتاب المقدس" detail="قراءة وبحث" />
-          <LinkTile to="/search" icon={<BookOpen />} title="كل المحتوى" detail="كتب وعظات" />
-        </nav>
-
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-[1.4fr_1fr]">
           {verse ? (
             <section
@@ -153,39 +141,5 @@ function Index() {
         </section>
       </div>
     </>
-  );
-}
-
-function LinkTile({
-  to,
-  icon,
-  title,
-  detail,
-}: {
-  to: "/fathers" | "/quotes" | "/search" | "/bible";
-  icon: ReactNode;
-  title: string;
-  detail: string;
-}) {
-  return (
-    <Link
-      to={to}
-      className="group flex items-center gap-4 rounded-xl border bg-card px-5 py-4 shadow-soft transition-transform hover:-translate-y-0.5 hover:border-gold/60"
-    >
-      <span
-        className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-gold [&_svg]:size-5"
-        aria-hidden
-      >
-        {icon}
-      </span>
-      <span className="min-w-0">
-        <span className="block font-bold text-foreground group-hover:text-gold">{title}</span>
-        <span className="mt-0.5 block text-xs text-muted-foreground">{detail}</span>
-      </span>
-      <ArrowLeft
-        className="mr-auto size-4 text-muted-foreground transition-transform group-hover:-translate-x-1 group-hover:text-gold"
-        aria-hidden
-      />
-    </Link>
   );
 }
