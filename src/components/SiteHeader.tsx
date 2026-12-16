@@ -31,8 +31,8 @@ const NAV = [
 
 function Logo() {
   return (
-    <span className="flex size-8 items-center justify-center rounded-lg bg-primary" aria-hidden>
-      <svg viewBox="0 0 64 64" className="size-5 fill-gold dark:fill-primary-foreground">
+    <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-gold/60 bg-[#1f2a52]">
+      <svg viewBox="0 0 64 64" className="size-5 fill-gold">
         <path d="M28 8h8v16h16v8H36v24h-8V32H12v-8h16z" />
       </svg>
     </span>
@@ -55,7 +55,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-5xl items-center gap-1 px-3">
+      <div className="mx-auto flex h-16 max-w-5xl items-center gap-1 px-3">
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" className="lg:hidden" aria-label="القائمة">
@@ -91,11 +91,20 @@ export function SiteHeader() {
           </SheetContent>
         </Sheet>
 
-        <Link to="/" className="flex min-w-0 items-center gap-2 font-bold">
+        <Link
+          to="/"
+          aria-label="مكتبة الآباء — أنا هو نور العالم"
+          className="flex min-w-0 items-center gap-2.5 rounded-xl bg-[#1f2a52] py-1 pe-3 ps-2 font-bold text-[#f6efdd] shadow-soft"
+        >
           <Logo />
           <span className="flex min-w-0 flex-col leading-tight">
-            <span className="truncate text-lg">مكتبة الآباء</span>
-            <CopticWord className="hidden h-3.5 w-auto self-start text-gold min-[1700px]:block" />
+            <span className="truncate text-base">مكتبة الآباء</span>
+            <span className="hidden flex-col gap-0.5 sm:flex">
+              <CopticWord className="h-3 w-auto shrink-0 text-gold" />
+              <span className="whitespace-nowrap text-[11px] font-semibold text-gold">
+                أنا هو نور العالم
+              </span>
+            </span>
           </span>
         </Link>
 
@@ -104,7 +113,7 @@ export function SiteHeader() {
             <Link
               key={item.to}
               to={item.to}
-              className="border-b-2 border-transparent px-3 py-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground data-[status=active]:border-gold data-[status=active]:text-foreground"
+              className="whitespace-nowrap border-b-2 border-transparent px-3 py-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground data-[status=active]:border-gold data-[status=active]:text-foreground"
               activeOptions={{ exact: item.exact, includeSearch: false }}
             >
               {item.label}
