@@ -30,7 +30,13 @@ export default defineConfig(({ command, mode }) => {
         },
       }),
       ...(command === "build"
-        ? [nitro({ preset: process.env["NITRO_PRESET"] ?? "cloudflare-module" })]
+        ? [
+            nitro({
+              preset: process.env["NITRO_PRESET"] ?? "cloudflare-module",
+              // Keep variables/secrets set in the Cloudflare dashboard across deploys.
+              cloudflare: { wrangler: { keep_vars: true } },
+            }),
+          ]
         : []),
       viteReact(),
     ],
