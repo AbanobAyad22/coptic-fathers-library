@@ -95,7 +95,7 @@ export function SiteHeader() {
           <Logo />
           <span className="flex min-w-0 flex-col leading-tight">
             <span className="truncate text-lg">مكتبة الآباء</span>
-            <CopticWord className="h-3 w-auto self-start text-gold" />
+            <CopticWord className="hidden h-3.5 w-auto self-start text-gold min-[1700px]:block" />
           </span>
         </Link>
 

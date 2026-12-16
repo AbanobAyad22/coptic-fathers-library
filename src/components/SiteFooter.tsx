@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 
+import { CopticWord } from "@/components/CopticWord";
 import { fathersQuery } from "@/lib/queries";
 
 const LINK = "inline-block py-1.5 hover:text-gold";
@@ -13,6 +14,8 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-5xl grid-cols-1 gap-8 px-4 py-10 text-sm md:grid-cols-3">
         <div>
           <p className="text-lg font-bold text-foreground">مكتبة الآباء</p>
+          <CopticWord className="mt-2 h-4 w-auto text-gold" />
+          <p className="mt-1 text-sm font-semibold text-gold">أنا هو نور العالم</p>
           <p className="mt-2 leading-relaxed text-muted-foreground">
             تراث آباء الكنيسة القبطية المعاصرين في مكان واحد منظم وسهل التصفح.
           </p>
