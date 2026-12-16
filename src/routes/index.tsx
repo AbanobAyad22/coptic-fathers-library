@@ -52,11 +52,10 @@ function Index() {
 
   return (
     <>
-      <section className="hero-pattern relative z-20 overflow-hidden bg-hero text-primary-foreground dark:text-foreground">
-        <div
-          className="pointer-events-none absolute -top-24 left-1/2 size-72 -translate-x-1/2 rounded-full bg-gold/25 blur-3xl"
-          aria-hidden
-        />
+      <section className="hero-pattern relative z-20 bg-hero text-primary-foreground dark:text-foreground">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+          <div className="absolute -top-24 left-1/2 size-72 -translate-x-1/2 rounded-full bg-gold/25 blur-3xl" />
+        </div>
         <div className="relative mx-auto grid max-w-6xl items-center gap-7 px-5 pb-9 pt-8 sm:px-6 sm:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8 lg:py-20">
           <div className="relative z-10 flex flex-col items-center gap-4 text-center sm:items-start sm:text-right lg:gap-5">
             <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-xs font-bold text-gold">
