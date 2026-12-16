@@ -3,7 +3,6 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { AArrowDown, AArrowUp, Menu, Moon, Sun, User } from "lucide-react";
 import { useState } from "react";
 
-import { CopticWord } from "@/components/CopticWord";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -30,7 +29,7 @@ const NAV = [
 ] as const;
 
 function Logo() {
-  return <img src="/logo-mark.svg" alt="" className="size-11 shrink-0" />;
+  return <img src="/logo-mark.svg" alt="" className="size-14 shrink-0" />;
 }
 
 export function SiteHeader() {
@@ -91,15 +90,7 @@ export function SiteHeader() {
           className="flex min-w-0 items-center gap-2.5 font-bold text-foreground"
         >
           <Logo />
-          <span className="flex min-w-0 flex-col leading-tight">
-            <span className="truncate text-lg">مكتبة الآباء</span>
-            <span className="hidden flex-col gap-0.5 sm:flex">
-              <CopticWord className="h-3 w-auto shrink-0 text-gold" />
-              <span className="whitespace-nowrap text-[11px] font-semibold text-muted-foreground">
-                أنا هو نور العالم
-              </span>
-            </span>
-          </span>
+          <span className="truncate text-xl">مكتبة الآباء</span>
         </Link>
 
         <nav aria-label="القائمة الرئيسية" className="mr-6 hidden items-center gap-1 lg:flex">
