@@ -81,14 +81,15 @@ function FatherPage() {
 
   return (
     <PageContainer>
-      <header className="flex flex-col items-center gap-5 text-center sm:flex-row sm:items-start sm:text-right">
+      <header className="rise-in relative flex flex-col items-center gap-5 overflow-hidden rounded-2xl border bg-card p-6 text-center shadow-soft sm:flex-row sm:items-start sm:text-right">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-hero" aria-hidden />
         <FatherAvatar
           name={father.name}
           imageUrl={father.imageUrl}
-          className="w-32 sm:w-36"
+          className="relative mt-6 w-32 border-4 border-card sm:w-36"
           priority
         />
-        <div className="min-w-0">
+        <div className="relative min-w-0 sm:pt-[5.5rem]">
           <h1 className="text-2xl font-bold leading-snug sm:text-3xl">{father.name}</h1>
           {years && <p className="mt-1 text-sm font-semibold text-gold">{years}</p>}
           <p className="reading mt-3 text-muted-foreground">{father.bio}</p>

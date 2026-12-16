@@ -200,6 +200,48 @@
   content: "";
 }
 
+/* Staggered entrance: set --i on each item. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise-in {
+  animation: rise-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+.father-card .father-ring {
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.4s;
+}
+.father-card:hover .father-ring,
+.father-card:focus-visible .father-ring {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 5px color-mix(in oklab, var(--gold) 22%, transparent);
+}
+.father-card img {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.father-card:hover img {
+  transform: scale(1.08);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise-in {
+    animation: none;
+  }
+  .father-card .father-ring,
+  .father-card img {
+    transition: none;
+    transform: none !important;
+  }
+}
+
 @utility shadow-soft {
   box-shadow: var(--shadow-soft);
 }

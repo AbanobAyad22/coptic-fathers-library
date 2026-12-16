@@ -44,8 +44,8 @@ function FathersPage() {
           <EmptyState>لم يُضف أي أب بعد.</EmptyState>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {fathers.map((father) => (
-              <FatherCard key={father.id} father={father} count={father.contentCount} />
+            {fathers.map((father, i) => (
+              <FatherCard key={father.id} father={father} count={father.contentCount} index={i} />
             ))}
           </div>
         )}

@@ -17,7 +17,7 @@ export function FatherAvatar({
   return (
     <div
       className={cn(
-        "flex aspect-square shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-gold/60 bg-secondary text-gold",
+        "father-ring flex aspect-square shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-gold/60 bg-secondary text-gold",
         className,
       )}
     >

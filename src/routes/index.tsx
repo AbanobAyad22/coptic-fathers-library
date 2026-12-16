@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, BookMarked, BookOpen, Library, Quote } from "lucide-react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { FatherAvatar } from "@/components/FatherAvatar";
 import { EmptyState, RouteError, RouteNotFound } from "@/components/PageStates";
@@ -130,12 +130,16 @@ function Index() {
             <EmptyState>لم يُضف أي أب بعد.</EmptyState>
           ) : (
             <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-5">
-              {data.fathers.map((father) => (
-                <li key={father.id} className="w-36 shrink-0 snap-start sm:w-auto">
+              {data.fathers.map((father, i) => (
+                <li
+                  key={father.id}
+                  style={{ "--i": i } as CSSProperties}
+                  className="rise-in w-36 shrink-0 snap-start sm:w-auto"
+                >
                   <Link
                     to="/fathers/$slug"
                     params={{ slug: father.slug }}
-                    className="group flex h-full flex-col items-center gap-2 rounded-xl border bg-card p-4 text-center shadow-soft transition-transform hover:-translate-y-0.5 hover:border-gold/60"
+                    className="father-card group flex h-full flex-col items-center gap-2 rounded-xl border bg-card p-4 text-center shadow-soft transition-transform hover:-translate-y-0.5 hover:border-gold/60"
                   >
                     <FatherAvatar name={father.name} imageUrl={father.imageUrl} className="w-20" />
                     <span className="text-sm font-bold leading-snug group-hover:text-gold">
