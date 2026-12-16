@@ -123,12 +123,12 @@ function Index() {
           {data.fathers.length === 0 ? (
             <EmptyState>لم يُضف أي أب بعد.</EmptyState>
           ) : (
-            <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-5">
+            <ul className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto scroll-smooth px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 lg:grid-cols-5">
               {data.fathers.map((father, i) => (
                 <li
                   key={father.id}
                   style={{ "--i": i } as CSSProperties}
-                  className="rise-in w-36 shrink-0 snap-start sm:w-auto"
+                  className="rise-in w-[42vw] max-w-44 shrink-0 snap-start sm:w-auto sm:max-w-none"
                 >
                   <Link
                     to="/fathers/$slug"
