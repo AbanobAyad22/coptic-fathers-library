@@ -1,13 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Check, Copy, Flame, Trash2 } from "lucide-react";
+import { Check, Copy, Flame } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { GroupChat } from "@/components/GroupChat";
 import { EmptyState, PageContainer } from "@/components/PageStates";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { extractSections, inviteUrl, streakOf } from "@/lib/groups";
 import { contentQuery } from "@/lib/queries";
@@ -25,8 +25,6 @@ function GroupPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
-  const [comment, setComment] = useState("");
-  const [postSection, setPostSection] = useState("");
 
   const group = useQuery({
     queryKey: ["group", id],
@@ -100,7 +98,6 @@ function GroupPage() {
   }, [groupFound, id, queryClient]);
 
   const sections = useMemo(() => extractSections(content.data?.html ?? ""), [content.data]);
-  const titleOf = (key: string | null) => sections.find((s) => s.key === key)?.title;
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ["group-members", id] });
@@ -132,19 +129,16 @@ function GroupPage() {
     onError: () => toast.error("تعذر إرسال الدعوة. تأكد من البريد."),
   });
   const post = useMutation({
-    mutationFn: async () => {
+    mutationFn: async ({ body, section }: { body: string; section: string }) => {
       const { error } = await supabase.from("group_posts").insert({
         group_id: id,
         kind: "comment",
-        body: comment.trim(),
-        section: postSection || null,
+        body,
+        section: section || null,
       });
       if (error) throw error;
     },
-    onSuccess: () => {
-      setComment("");
-      refresh();
-    },
+    onSuccess: refresh,
     onError: () => toast.error("تعذر نشر التعليق"),
   });
   const removePost = useMutation({
@@ -308,72 +302,18 @@ function GroupPage() {
         )}
       </section>
 
-      <section className="mt-6 space-y-3">
-        <h2 className="font-bold">النقاش والدردشة</h2>
-        <p className="text-xs text-muted-foreground">
-          تصل رسائل الأعضاء فورًا. Enter للإرسال، وShift+Enter لسطر جديد.
-        </p>
-        <form
-          className="space-y-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (comment.trim()) post.mutate();
-          }}
-        >
-          <select
-            className="w-full rounded-md border bg-background px-2 py-2 text-sm"
-            value={postSection}
-            onChange={(e) => setPostSection(e.target.value)}
-            aria-label="القسم"
-          >
-            <option value="">تعليق عام</option>
-            {sections.map((s) => (
-              <option key={s.key} value={s.key}>
-                {s.title}
-              </option>
-            ))}
-          </select>
-          <Textarea
-            value={comment}
-            maxLength={2000}
-            placeholder="اكتب تعليقًا أو سؤالًا للمجموعة…"
-            onChange={(e) => setComment(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && comment.trim() && !post.isPending) {
-                e.preventDefault();
-                post.mutate();
-              }
-            }}
-          />
-          <Button type="submit" disabled={!comment.trim() || post.isPending}>
-            نشر
-          </Button>
-        </form>
-        {posts.data?.map((p) => (
-          <article key={p.id} className="rounded-lg border bg-card p-3 text-sm">
-            <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-              <span>
-                {nameOf(p.user_id)}
-                {titleOf(p.section) ? ` — ${titleOf(p.section)}` : ""}
-              </span>
-              {(p.user_id === user.id || isOwner) && (
-                <button
-                  aria-label="حذف"
-                  onClick={() => removePost.mutate(p.id)}
-                  className="hover:text-destructive"
-                >
-                  <Trash2 className="size-4" />
-                </button>
-              )}
-            </div>
-            {p.quote && (
-              <blockquote className="my-2 border-s-4 border-primary/40 ps-3 italic">
-                {p.quote}
-              </blockquote>
-            )}
-            {p.body && <p className="whitespace-pre-wrap">{p.body}</p>}
-          </article>
-        ))}
+      <section className="mt-6 space-y-2">
+        <h2 className="font-bold">دردشة المجموعة</h2>
+        <GroupChat
+          posts={posts.data ?? []}
+          sections={sections}
+          userId={user.id}
+          isOwner={isOwner}
+          nameOf={nameOf}
+          sending={post.isPending}
+          onSend={(body, section) => post.mutate({ body, section })}
+          onDelete={(postId) => removePost.mutate(postId)}
+        />
       </section>
 
       <div className="mt-8">
