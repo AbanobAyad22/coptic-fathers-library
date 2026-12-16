@@ -397,10 +397,10 @@ export function AssistantWidget() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={open ? "إغلاق المساعد" : "فتح مساعد المكتبة"}
-        className="fixed bottom-20 left-4 z-40 h-12 gap-2 rounded-full px-5 shadow-lg lg:bottom-4"
+        className="fixed bottom-[4.75rem] left-3 z-40 size-11 gap-2 rounded-full p-0 opacity-90 shadow-lg lg:bottom-4 lg:left-4 lg:h-12 lg:w-auto lg:px-5 lg:opacity-100"
       >
         <Sparkles className="size-5 text-gold" aria-hidden />
-        <span className="font-bold">المساعد</span>
+        <span className="hidden font-bold lg:inline">المساعد</span>
       </Button>
     </>
   );
