@@ -25,7 +25,6 @@ import {
   type ReaderTheme,
 } from "@/lib/bible-store";
 import { formatRef } from "@/lib/bible-books";
-import { ReadAloud } from "@/components/ReadAloud";
 import { renderQuoteImage } from "@/lib/quote-image";
 
 const HIGHLIGHT_BG: Record<HighlightColor, string> = {
@@ -168,20 +167,6 @@ export function BibleReader({
     }
   }
 
-  function listen() {
-    if (!("speechSynthesis" in window)) {
-      setMessage("المتصفح لا يدعم القراءة الصوتية");
-      return;
-    }
-    window.speechSynthesis.cancel();
-    const sorted = [...selected].sort((a, b) => a - b);
-    for (const v of sorted) {
-      const u = new SpeechSynthesisUtterance(verses[v - 1]);
-      u.lang = "ar";
-      window.speechSynthesis.speak(u);
-    }
-  }
-
   function openNote() {
     if (first === null) return;
     setNoteText(state.notes[verseKey(book, chapter, first)] ?? "");
@@ -206,7 +191,6 @@ export function BibleReader({
         >
           <Type className="size-4" aria-hidden /> إعدادات القراءة
         </button>
-        <ReadAloud getText={() => verses.join(" ")} label="استماع للأصحاح" />
         <p className="text-xs text-muted-foreground">
           اضغط على آية لتحديدها وتلوينها أو إضافة ملاحظة
         </p>
@@ -386,9 +370,6 @@ export function BibleReader({
                 </ToolButton>
                 <ToolButton label="صورة" onClick={() => void shareImage()}>
                   <ImageDown className="size-4" />
-                </ToolButton>
-                <ToolButton label="استماع" onClick={listen}>
-                  <Volume2 className="size-4" />
                 </ToolButton>
                 <ToolButton label="مشاركة" onClick={() => void share()}>
                   <Share2 className="size-4" />
