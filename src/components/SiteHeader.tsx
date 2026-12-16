@@ -69,8 +69,7 @@ export function SiteHeader() {
                   key={item.to}
                   to={item.to}
                   onClick={() => setMenuOpen(false)}
-                  className="flex min-h-12 items-center rounded-md border-r-4 border-transparent px-4 text-base font-semibold hover:bg-accent"
-                  activeProps={{ className: "border-gold bg-accent" }}
+                  className="flex min-h-12 items-center rounded-md border-r-4 border-transparent px-4 text-base font-semibold hover:bg-accent data-[status=active]:border-gold data-[status=active]:bg-accent"
                   activeOptions={{ exact: item.exact, includeSearch: false }}
                 >
                   {item.label}
@@ -99,8 +98,7 @@ export function SiteHeader() {
             <Link
               key={item.to}
               to={item.to}
-              className="border-b-2 border-transparent px-3 py-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
-              activeProps={{ className: "border-gold text-foreground" }}
+              className="border-b-2 border-transparent px-3 py-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground data-[status=active]:border-gold data-[status=active]:text-foreground"
               activeOptions={{ exact: item.exact, includeSearch: false }}
             >
               {item.label}
