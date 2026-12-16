@@ -1,8 +1,9 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BookOpen, Cross } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import type { CSSProperties } from "react";
 
+import { FatherAvatar } from "@/components/FatherAvatar";
 import { EmptyState, RouteError, RouteNotFound } from "@/components/PageStates";
 import { SearchBox } from "@/components/SearchBox";
 import { formatRef } from "@/lib/bible-books";
@@ -87,7 +88,7 @@ function Index() {
         </div>
       </section>
 
-      <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 pb-4 pt-10 sm:px-6 lg:px-8">
         <ContinueReading />
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-[1.4fr_1fr]">
@@ -131,34 +132,24 @@ function Index() {
                 <li
                   key={father.id}
                   style={{ "--i": i } as CSSProperties}
-                  className="rise-in w-[44vw] max-w-48 shrink-0 snap-start sm:w-auto sm:max-w-none"
+                  className="rise-in w-[34vw] max-w-36 shrink-0 snap-start sm:w-auto sm:max-w-none"
                 >
                   <Link
                     to="/fathers/$slug"
                     params={{ slug: father.slug }}
-                    className="group relative flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-3xl bg-hero shadow-lg ring-1 ring-gold/30 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:ring-gold active:scale-[0.97]"
+                    className="group flex flex-col items-center gap-3 text-center active:scale-95"
                   >
-                    {father.imageUrl ? (
-                      <img
-                        src={father.imageUrl}
-                        alt=""
-                        loading="lazy"
-                        className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                    ) : (
-                      <span className="absolute inset-0 flex items-center justify-center text-gold/40">
-                        <Cross className="size-16" strokeWidth={1.2} aria-hidden />
+                    <span className="w-full rounded-full bg-gradient-to-br from-gold via-gold/40 to-gold p-[3px] shadow-lg transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-xl">
+                      <span className="block rounded-full bg-background p-1">
+                        <FatherAvatar
+                          name={father.name}
+                          imageUrl={father.imageUrl}
+                          className="w-full border-0"
+                        />
                       </span>
-                    )}
-                    <span
-                      className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/85 via-black/45 to-transparent"
-                      aria-hidden
-                    />
-                    <span className="relative z-10 p-3.5 text-right">
-                      <span className="mb-1.5 block h-0.5 w-8 rounded-full bg-gold" aria-hidden />
-                      <span className="block text-sm font-bold leading-snug text-white">
-                        {father.name}
-                      </span>
+                    </span>
+                    <span className="text-sm font-bold leading-snug group-hover:text-gold">
+                      {father.name}
                     </span>
                   </Link>
                 </li>

@@ -13,7 +13,7 @@ export function SiteFooter() {
   const { data: fathers = [] } = useQuery(fathersQuery());
 
   return (
-    <footer className="mt-12 border-t bg-card/60">
+    <footer className="mt-4 border-t bg-card/60">
       <div className="mx-auto grid max-w-5xl grid-cols-1 gap-8 px-4 py-10 text-sm md:grid-cols-3">
         <div>
           <p className="text-lg font-bold text-foreground">مكتبة الآباء</p>
