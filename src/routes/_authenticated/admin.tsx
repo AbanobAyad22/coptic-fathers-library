@@ -15,12 +15,12 @@ export const Route = createFileRoute("/_authenticated/admin")({
 });
 
 const TABS = [
-  { to: "/admin", label: "الآباء" },
-  { to: "/admin/contents", label: "المحتوى" },
-  { to: "/admin/topics", label: "الموضوعات" },
-  { to: "/admin/messages", label: "الرسائل" },
-  { to: "/admin/editors", label: "المحررون" },
-  { to: "/admin/stats", label: "الإحصائيات" },
+  { to: "/admin", label: "الآباء", hint: "إضافة الآباء وتعديل بياناتهم وصورهم" },
+  { to: "/admin/contents", label: "المحتوى", hint: "إدارة الكتب والعظات والمقالات والأقوال" },
+  { to: "/admin/topics", label: "الموضوعات", hint: "إضافة الموضوعات وتعديلها" },
+  { to: "/admin/messages", label: "الرسائل", hint: "رسائل التواصل الواردة من الزوار" },
+  { to: "/admin/editors", label: "المحررون", hint: "منح صلاحية التعديل أو سحبها" },
+  { to: "/admin/stats", label: "الإحصائيات", hint: "عدد المسجلين وآخر من دخل وأخطاء الموقع" },
 ] as const;
 
 function AdminLayout() {
@@ -33,7 +33,8 @@ function AdminLayout() {
             key={tab.to}
             to={tab.to}
             activeOptions={{ exact: true }}
-            className="-mb-px shrink-0 border-b-2 border-transparent px-4 py-2.5 font-semibold text-muted-foreground hover:text-foreground"
+            title={tab.hint}
+            className="-mb-px shrink-0 rounded-t-lg border-b-2 border-transparent px-4 py-2.5 font-semibold text-muted-foreground transition-colors hover:border-gold/50 hover:bg-gold/10 hover:text-foreground"
             activeProps={{ className: "border-gold text-foreground" }}
           >
             {tab.label}
