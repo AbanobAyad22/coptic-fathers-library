@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { AArrowDown, AArrowUp, Menu, Moon, Sun, User } from "lucide-react";
+import { AArrowDown, AArrowUp, Menu, Moon, Search, Sun, User } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -187,6 +187,11 @@ export function SiteHeader() {
               <Link to="/auth">دخول</Link>
             </Button>
           )}
+          <Button variant="ghost" size="icon" asChild className="lg:hidden">
+            <Link to="/search" aria-label="بحث">
+              <Search className="size-5" />
+            </Link>
+          </Button>
         </div>
       </div>
     </header>
