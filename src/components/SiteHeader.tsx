@@ -30,13 +30,7 @@ const NAV = [
 ] as const;
 
 function Logo() {
-  return (
-    <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-gold/60 bg-[#1f2a52]">
-      <svg viewBox="0 0 64 64" className="size-5 fill-gold">
-        <path d="M28 8h8v16h16v8H36v24h-8V32H12v-8h16z" />
-      </svg>
-    </span>
-  );
+  return <img src="/logo-mark.svg" alt="" className="size-11 shrink-0" />;
 }
 
 export function SiteHeader() {
@@ -94,14 +88,14 @@ export function SiteHeader() {
         <Link
           to="/"
           aria-label="مكتبة الآباء — أنا هو نور العالم"
-          className="flex min-w-0 items-center gap-2.5 rounded-xl bg-[#1f2a52] py-1 pe-3 ps-2 font-bold text-[#f6efdd] shadow-soft"
+          className="flex min-w-0 items-center gap-2.5 font-bold text-foreground"
         >
           <Logo />
           <span className="flex min-w-0 flex-col leading-tight">
-            <span className="truncate text-base">مكتبة الآباء</span>
+            <span className="truncate text-lg">مكتبة الآباء</span>
             <span className="hidden flex-col gap-0.5 sm:flex">
               <CopticWord className="h-3 w-auto shrink-0 text-gold" />
-              <span className="whitespace-nowrap text-[11px] font-semibold text-gold">
+              <span className="whitespace-nowrap text-[11px] font-semibold text-muted-foreground">
                 أنا هو نور العالم
               </span>
             </span>
