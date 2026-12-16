@@ -153,6 +153,9 @@ export function SiteHeader() {
                   <Link to="/collections">مجموعاتي</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
+                  <Link to="/groups">القراءة الجماعية</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
                   <Link to="/profile">الملف الشخصي</Link>
                 </DropdownMenuItem>
                 {isAdmin && (

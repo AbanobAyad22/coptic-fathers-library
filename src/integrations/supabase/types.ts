@@ -168,6 +168,168 @@ export type Database = {
         };
         Relationships: [];
       };
+      reading_groups: {
+        Row: {
+          content_id: string;
+          created_at: string;
+          id: string;
+          invite_code: string;
+          name: string;
+          owner_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          content_id: string;
+          created_at?: string;
+          id?: string;
+          invite_code?: string;
+          name: string;
+          owner_id?: string;
+        };
+        Update: {
+          content_id?: string;
+          created_at?: string;
+          id?: string;
+          invite_code?: string;
+          name?: string;
+          owner_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "reading_groups_content_id_fkey";
+            columns: ["content_id"];
+            isOneToOne: false;
+            referencedRelation: "contents";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      group_members: {
+        Row: {
+          group_id: string;
+          joined_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          group_id: string;
+          joined_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          group_id?: string;
+          joined_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "group_members_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "reading_groups";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      group_invites: {
+        Row: {
+          created_at: string;
+          email: string;
+          group_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          email: string;
+          group_id: string;
+        };
+        Update: {
+          created_at?: string;
+          email?: string;
+          group_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "group_invites_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "reading_groups";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      group_progress: {
+        Row: {
+          done_at: string;
+          group_id: string;
+          section: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          done_at?: string;
+          group_id: string;
+          section: string;
+          user_id?: string;
+        };
+        Update: {
+          done_at?: string;
+          group_id?: string;
+          section?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "group_progress_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "reading_groups";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      group_posts: {
+        Row: {
+          body: string;
+          created_at: string;
+          group_id: string;
+          id: string;
+          kind: string;
+          quote: string | null;
+          section: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body?: string;
+          created_at?: string;
+          group_id: string;
+          id?: string;
+          kind: string;
+          quote?: string | null;
+          section?: string | null;
+          user_id?: string;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          group_id?: string;
+          id?: string;
+          kind?: string;
+          quote?: string | null;
+          section?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "group_posts_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "reading_groups";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       favorites: {
         Row: {
           content_id: string;
@@ -297,6 +459,18 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      accept_group_invitation: {
+        Args: { _group: string };
+        Returns: undefined;
+      };
+      join_group_by_code: {
+        Args: { _code: string };
+        Returns: string;
+      };
+      my_group_invitations: {
+        Args: Record<PropertyKey, never>;
+        Returns: { group_id: string; group_name: string; content_title: string }[];
+      };
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"];

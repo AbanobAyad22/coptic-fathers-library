@@ -38,6 +38,9 @@ import { Route as AuthenticatedAdminEditorsRouteImport } from './routes/_authent
 import { Route as AuthenticatedAdminMessagesRouteImport } from './routes/_authenticated/admin.messages'
 import { Route as AuthenticatedAdminStatsRouteImport } from './routes/_authenticated/admin.stats'
 import { Route as AuthenticatedAdminTopicsRouteImport } from './routes/_authenticated/admin.topics'
+import { Route as AuthenticatedGroupsIndexRouteImport } from './routes/_authenticated/groups.index'
+import { Route as AuthenticatedGroupsIdRouteImport } from './routes/_authenticated/groups.$id'
+import { Route as AuthenticatedJoinCodeRouteImport } from './routes/_authenticated/join.$code'
 import { Route as ApiImagesSplatRouteImport } from './routes/api/images/$'
 import { Route as BibleBookIndexRouteImport } from './routes/bible.$book.index'
 import { Route as BibleBookChapterRouteImport } from './routes/bible.$book.$chapter'
@@ -191,6 +194,22 @@ const AuthenticatedAdminTopicsRoute =
     path: '/topics',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedGroupsIndexRoute =
+  AuthenticatedGroupsIndexRouteImport.update({
+    id: '/groups/',
+    path: '/groups/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedGroupsIdRoute = AuthenticatedGroupsIdRouteImport.update({
+  id: '/groups/$id',
+  path: '/groups/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedJoinCodeRoute = AuthenticatedJoinCodeRouteImport.update({
+  id: '/join/$code',
+  path: '/join/$code',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ApiImagesSplatRoute = ApiImagesSplatRouteImport.update({
   id: '/api/images/$',
   path: '/api/images/$',
@@ -235,9 +254,12 @@ export interface FileRoutesByFullPath {
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/admin/stats': typeof AuthenticatedAdminStatsRoute
   '/admin/topics': typeof AuthenticatedAdminTopicsRoute
+  '/groups/$id': typeof AuthenticatedGroupsIdRoute
+  '/join/$code': typeof AuthenticatedJoinCodeRoute
   '/api/images/$': typeof ApiImagesSplatRoute
   '/bible/$book/$chapter': typeof BibleBookChapterRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/groups/': typeof AuthenticatedGroupsIndexRoute
   '/bible/$book/': typeof BibleBookIndexRoute
 }
 export interface FileRoutesByTo {
@@ -267,9 +289,12 @@ export interface FileRoutesByTo {
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/admin/stats': typeof AuthenticatedAdminStatsRoute
   '/admin/topics': typeof AuthenticatedAdminTopicsRoute
+  '/groups/$id': typeof AuthenticatedGroupsIdRoute
+  '/join/$code': typeof AuthenticatedJoinCodeRoute
   '/api/images/$': typeof ApiImagesSplatRoute
   '/bible/$book/$chapter': typeof BibleBookChapterRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
+  '/groups': typeof AuthenticatedGroupsIndexRoute
   '/bible/$book': typeof BibleBookIndexRoute
 }
 export interface FileRoutesById {
@@ -302,9 +327,12 @@ export interface FileRoutesById {
   '/_authenticated/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/_authenticated/admin/stats': typeof AuthenticatedAdminStatsRoute
   '/_authenticated/admin/topics': typeof AuthenticatedAdminTopicsRoute
+  '/_authenticated/groups/$id': typeof AuthenticatedGroupsIdRoute
+  '/_authenticated/join/$code': typeof AuthenticatedJoinCodeRoute
   '/api/images/$': typeof ApiImagesSplatRoute
   '/bible/$book/$chapter': typeof BibleBookChapterRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/groups/': typeof AuthenticatedGroupsIndexRoute
   '/bible/$book/': typeof BibleBookIndexRoute
 }
 export interface FileRouteTypes {
@@ -337,9 +365,12 @@ export interface FileRouteTypes {
     | '/admin/messages'
     | '/admin/stats'
     | '/admin/topics'
+    | '/groups/$id'
+    | '/join/$code'
     | '/api/images/$'
     | '/bible/$book/$chapter'
     | '/admin/'
+    | '/groups/'
     | '/bible/$book/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -369,9 +400,12 @@ export interface FileRouteTypes {
     | '/admin/messages'
     | '/admin/stats'
     | '/admin/topics'
+    | '/groups/$id'
+    | '/join/$code'
     | '/api/images/$'
     | '/bible/$book/$chapter'
     | '/admin'
+    | '/groups'
     | '/bible/$book'
   id:
     | '__root__'
@@ -403,9 +437,12 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/messages'
     | '/_authenticated/admin/stats'
     | '/_authenticated/admin/topics'
+    | '/_authenticated/groups/$id'
+    | '/_authenticated/join/$code'
     | '/api/images/$'
     | '/bible/$book/$chapter'
     | '/_authenticated/admin/'
+    | '/_authenticated/groups/'
     | '/bible/$book/'
   fileRoutesById: FileRoutesById
 }
@@ -639,6 +676,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminTopicsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/groups/': {
+      id: '/_authenticated/groups/'
+      path: '/groups'
+      fullPath: '/groups/'
+      preLoaderRoute: typeof AuthenticatedGroupsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/groups/$id': {
+      id: '/_authenticated/groups/$id'
+      path: '/groups/$id'
+      fullPath: '/groups/$id'
+      preLoaderRoute: typeof AuthenticatedGroupsIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/join/$code': {
+      id: '/_authenticated/join/$code'
+      path: '/join/$code'
+      fullPath: '/join/$code'
+      preLoaderRoute: typeof AuthenticatedJoinCodeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/images/$': {
       id: '/api/images/$'
       path: '/api/images/$'
@@ -689,6 +747,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCollectionsRoute: typeof AuthenticatedCollectionsRoute
   AuthenticatedFavoritesRoute: typeof AuthenticatedFavoritesRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedGroupsIdRoute: typeof AuthenticatedGroupsIdRoute
+  AuthenticatedJoinCodeRoute: typeof AuthenticatedJoinCodeRoute
+  AuthenticatedGroupsIndexRoute: typeof AuthenticatedGroupsIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -696,6 +757,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCollectionsRoute: AuthenticatedCollectionsRoute,
   AuthenticatedFavoritesRoute: AuthenticatedFavoritesRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedGroupsIdRoute: AuthenticatedGroupsIdRoute,
+  AuthenticatedJoinCodeRoute: AuthenticatedJoinCodeRoute,
+  AuthenticatedGroupsIndexRoute: AuthenticatedGroupsIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

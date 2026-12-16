@@ -12,10 +12,14 @@ import { ShareButton } from "@/components/ShareButton";
 import { TableOfContents } from "@/components/TableOfContents";
 import { Badge } from "@/components/ui/badge";
 import { CONTENT_TYPE_SINGULAR } from "@/lib/content-types";
+import { ShareSelection } from "@/components/ShareSelection";
+import { StartGroup } from "@/components/StartGroup";
 import { contentQuery } from "@/lib/queries";
 import { recordView } from "@/lib/reading-history";
 
 export const Route = createFileRoute("/content/$id")({
+  validateSearch: (s: Record<string, unknown>): { group?: string } =>
+    typeof s["group"] === "string" ? { group: s["group"] } : {},
   loader: ({ context, params }) => context.queryClient.ensureQueryData(contentQuery(params.id)),
   head: ({ loaderData }) => {
     if (!loaderData) {
@@ -67,6 +71,7 @@ function readingMinutes(html: string): number {
 
 function ContentPage() {
   const { id } = Route.useParams();
+  const { group } = Route.useSearch();
   const { data: item } = useSuspenseQuery(contentQuery(id));
   const date = new Intl.DateTimeFormat("ar-EG", {
     dateStyle: "long",
@@ -141,6 +146,8 @@ function ContentPage() {
         <ShareButton title={item.title} text={`${item.title} — ${item.fatherName}`} />
         <FavoriteButton contentId={item.id} />
         <AddToCollection contentId={item.id} />
+        <StartGroup contentId={item.id} title={item.title} />
+        {group && <ShareSelection groupId={group} />}
       </div>
 
       <RelatedContent fatherSlug={item.fatherSlug} excludeId={item.id} />
