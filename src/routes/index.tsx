@@ -52,28 +52,28 @@ function Index() {
   return (
     <>
       <section className="hero-pattern overflow-hidden bg-hero text-primary-foreground dark:text-foreground">
-        <div className="relative mx-auto grid max-w-6xl items-center gap-5 px-4 py-6 sm:gap-10 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8">
-          <div className="relative z-10 flex flex-col items-start gap-2 text-right sm:gap-5">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-5 px-4 py-6 sm:px-6 lg:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8">
+          <div className="relative z-10 flex flex-col items-start gap-2 text-right lg:gap-5">
             <p className="flex items-center gap-2 text-sm font-semibold text-gold">
               <span className="h-px w-8 bg-gold" aria-hidden /> تراث آبائي في مكان واحد
             </p>
-            <h1 className="max-w-2xl text-2xl font-bold leading-[1.25] sm:text-5xl tracking-tight lg:text-6xl">
+            <h1 className="max-w-2xl text-2xl font-bold leading-[1.25] sm:text-4xl tracking-tight lg:text-6xl">
               كلمةٌ حيّة، <span className="text-gold">وذاكرةٌ لا تنقطع</span>
             </h1>
-            <p className="hidden max-w-xl text-base leading-8 sm:block text-primary-foreground/75 dark:text-foreground/75 sm:text-lg">
+            <p className="hidden max-w-xl text-base leading-8 lg:block text-primary-foreground/75 dark:text-foreground/75 lg:text-lg">
               مكتبة تجمع كتب وعظات ومقالات وتأملات آباء الكنيسة القبطية المعاصرين، لتجد ما تبحث عنه
               وتعود إليه بسهولة.
             </p>
           </div>
-          <div className="relative z-10 rounded-2xl border border-white/15 bg-white/10 p-4 shadow-2xl backdrop-blur-md sm:p-6 max-sm:p-3">
-            <div className="mb-2 flex items-center justify-between text-sm sm:mb-4 text-primary-foreground/70 dark:text-foreground/70">
+          <div className="relative z-10 rounded-2xl border border-white/15 bg-white/10 p-3 shadow-2xl backdrop-blur-md lg:p-6">
+            <div className="mb-2 flex items-center justify-between text-sm lg:mb-4 text-primary-foreground/70 dark:text-foreground/70">
               <span>ابحث في المكتبة</span>
               <BookOpen className="size-5 text-gold" aria-hidden />
             </div>
             <div className="[&_input]:bg-card [&_input]:shadow-lg">
               <SearchBox />
             </div>
-            <p className="mt-4 hidden text-xs leading-relaxed sm:block text-primary-foreground/60 dark:text-foreground/60">
+            <p className="mt-4 hidden text-xs leading-relaxed lg:block text-primary-foreground/60 dark:text-foreground/60">
               ابحث باسم الأب أو العنوان أو الموضوع أو أي كلمة تتذكرها.
             </p>
           </div>
