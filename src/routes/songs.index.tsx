@@ -5,10 +5,10 @@ import { z } from "zod";
 import { EmptyState, PageContainer, RouteError, RouteNotFound } from "@/components/PageStates";
 import { toggleSongFavorite, useSongFavorites } from "@/lib/song-favorites";
 import { cn } from "@/lib/utils";
-import { searchSongs, SONG_CATEGORIES } from "@/lib/songs";
+import { getSong, searchSongs, SONG_CATEGORIES } from "@/lib/songs";
 
-const TITLE = "التسابيح والترانيم — مكتبة الآباء";
-const DESCRIPTION = "تسابيح ومزامير وترانيم من الكتاب المقدس للقراءة والتسبيح.";
+const TITLE = "الترانيم — مكتبة الآباء";
+const DESCRIPTION = "ترانيم وتسابيح من الكتاب المقدس للقراءة والتسبيح.";
 
 export const Route = createFileRoute("/songs/")({
   validateSearch: z.object({
@@ -31,13 +31,13 @@ export const Route = createFileRoute("/songs/")({
 
 function SongsPage() {
   const { q, category, fav } = Route.useSearch();
-  const favorites = useSongFavorites();
+  const favorites = useSongFavorites().filter((id) => getSong(id));
   const navigate = useNavigate({ from: "/songs/" });
   const songs = searchSongs(q, category).filter((song) => !fav || favorites.includes(song.id));
 
   return (
     <PageContainer>
-      <h1 className="text-2xl font-bold">التسابيح والترانيم</h1>
+      <h1 className="text-2xl font-bold">الترانيم</h1>
       <p className="mt-2 text-sm text-muted-foreground">
         نصوص من الكتاب المقدس (ترجمة فان دايك، ملك عام) للتسبيح والتأمل.
       </p>
@@ -49,7 +49,7 @@ function SongsPage() {
           key={q}
           maxLength={100}
           placeholder="ابحث في العناوين والكلمات"
-          aria-label="بحث في التسابيح"
+          aria-label="بحث في الترانيم"
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               void navigate({ search: (p) => ({ ...p, q: e.currentTarget.value.trim() }) });
@@ -106,7 +106,7 @@ function SongsPage() {
       <div className="mt-6">
         {songs.length === 0 ? (
           <EmptyState>
-            {fav ? "لم تضف أي تسبحة إلى المفضلة بعد." : "لا توجد نتائج مطابقة."}
+            {fav ? "لم تضف أي ترنيمة إلى المفضلة بعد." : "لا توجد نتائج مطابقة."}
           </EmptyState>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">

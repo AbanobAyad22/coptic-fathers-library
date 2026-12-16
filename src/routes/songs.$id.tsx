@@ -37,7 +37,7 @@ function SongPage() {
     <PageContainer>
       <nav className="mb-3 text-sm text-muted-foreground" aria-label="مسار التنقل">
         <Link to="/songs" className="hover:text-gold">
-          التسابيح والترانيم
+          الترانيم
         </Link>
       </nav>
       <h1 className="text-2xl font-bold">{song.title}</h1>

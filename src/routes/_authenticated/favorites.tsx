@@ -55,7 +55,7 @@ function FavoritesPage() {
       {songs.length > 0 && (
         <section className="mt-10" aria-labelledby="fav-songs">
           <h2 id="fav-songs" className="text-lg font-bold">
-            التسابيح
+            الترانيم
           </h2>
           <ul className="mt-3 grid gap-3 sm:grid-cols-2">
             {songs.map((song) => (
