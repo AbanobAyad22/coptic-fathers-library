@@ -39,8 +39,14 @@ export const listEditorsFn = createServerFn({ method: "GET" })
     const { data: roles } = await db.from("user_roles").select("user_id").eq("role", "admin");
     const adminIds = new Set((roles ?? []).map((r) => r.user_id));
     const { data: users } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
-    const byEmail = new Map((users?.users ?? []).map((u) => [u.email?.toLowerCase() ?? "", u]));
-    return emails.map((row) => {
+    const all = users?.users ?? [];
+    const byEmail = new Map(all.map((u) => [u.email?.toLowerCase() ?? "", u]));
+    // Everyone with the admin role is listed, even if they were never added by email.
+    const listed = new Set(emails.map((row) => row.email.toLowerCase()));
+    const roleOnly = all
+      .filter((u) => adminIds.has(u.id) && u.email && !listed.has(u.email.toLowerCase()))
+      .map((u) => ({ email: u.email as string }));
+    return [...emails, ...roleOnly].map((row) => {
       const user = byEmail.get(row.email.toLowerCase());
       return {
         email: row.email,
@@ -48,6 +54,7 @@ export const listEditorsFn = createServerFn({ method: "GET" })
         isSelf: user?.id === context.userId,
       };
     });
+  });
   });
 
 export const addEditorFn = createServerFn({ method: "POST" })
