@@ -163,10 +163,11 @@ function AdminEditors() {
               <span dir="ltr" className="min-w-0 flex-1 truncate text-left text-sm">
                 {editor.email}
               </span>
+              {editor.isOwner && <Badge>المالك</Badge>}
               <Badge variant={editor.registered ? "secondary" : "outline"}>
                 {editor.registered ? "مفعّل" : "بانتظار التسجيل"}
               </Badge>
-              {!editor.isSelf && (
+              {editor.canRemove && (
                 <ConfirmDelete name={editor.email} onConfirm={() => remove.mutate(editor.email)} />
               )}
             </li>

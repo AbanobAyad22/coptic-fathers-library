@@ -5,7 +5,13 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
 
-export type EditorDTO = { email: string; registered: boolean; isSelf: boolean };
+export type EditorDTO = {
+  email: string;
+  registered: boolean;
+  isSelf: boolean;
+  isOwner: boolean;
+  canRemove: boolean;
+};
 
 const emailSchema = z.object({ email: z.string().trim().toLowerCase().email().max(254) });
 
@@ -30,6 +36,16 @@ async function findUserByEmail(db: Awaited<ReturnType<typeof adminDb>>, email: s
   return null;
 }
 
+// The owner is the oldest account that holds the admin role; only the owner can revoke access.
+async function findOwnerId(db: Awaited<ReturnType<typeof adminDb>>) {
+  const { data: roles } = await db.from("user_roles").select("user_id").eq("role", "admin");
+  const ids = new Set((roles ?? []).map((r) => r.user_id));
+  const { data } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
+  const admins = (data?.users ?? []).filter((u) => ids.has(u.id));
+  admins.sort((a, b) => a.created_at.localeCompare(b.created_at));
+  return admins[0]?.id ?? null;
+}
+
 export const listEditorsFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<EditorDTO[]> => {
@@ -46,12 +62,18 @@ export const listEditorsFn = createServerFn({ method: "GET" })
     const roleOnly = all
       .filter((u) => adminIds.has(u.id) && u.email && !listed.has(u.email.toLowerCase()))
       .map((u) => ({ email: u.email as string }));
+    const ownerId = await findOwnerId(db);
+    const viewerIsOwner = ownerId === context.userId;
     return [...emails, ...roleOnly].map((row) => {
       const user = byEmail.get(row.email.toLowerCase());
+      const isSelf = user?.id === context.userId;
+      const isOwner = !!user && user.id === ownerId;
       return {
         email: row.email,
         registered: !!user && adminIds.has(user.id),
-        isSelf: user?.id === context.userId,
+        isSelf,
+        isOwner,
+        canRemove: viewerIsOwner && !isSelf,
       };
     });
   });
@@ -79,6 +101,9 @@ export const removeEditorFn = createServerFn({ method: "POST" })
   .inputValidator((d) => emailSchema.parse(d))
   .handler(async ({ context, data }) => {
     const db = await adminDb(context);
+    if ((await findOwnerId(db)) !== context.userId) {
+      throw new Error("فقط مالك الموقع يستطيع سحب الصلاحيات");
+    }
     const user = await findUserByEmail(db, data.email);
     if (user?.id === context.userId) throw new Error("لا يمكنك سحب صلاحيتك أنت");
     const { error } = await db.from("admin_emails").delete().eq("email", data.email);
