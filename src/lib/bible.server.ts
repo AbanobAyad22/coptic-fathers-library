@@ -50,38 +50,60 @@ async function foldedBook(id: number): Promise<string[][]> {
 
 export const SEARCH_LIMIT = 60;
 
-export async function searchBible(
-  rawQuery: string,
-  bookId?: number,
-): Promise<{ hits: BibleVerseHit[]; truncated: boolean }> {
-  const words = foldArabic(rawQuery)
+function queryWords(rawQuery: string): string[] {
+  return foldArabic(rawQuery)
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .split(/\s+/)
     .filter(Boolean)
     .map((w) => (w.length > 4 && w.startsWith("ال") ? w.slice(2) : w))
     .slice(0, 8);
-  if (words.length === 0) return { hits: [], truncated: false };
+}
 
-  const books = bookId ? BIBLE_BOOKS.filter((b) => b.id === bookId) : BIBLE_BOOKS;
-  const hits: BibleVerseHit[] = [];
+/** Drops a one-letter prefix (و، ف، ب، ل، ك) so "وسنتيخي" still finds "سنتيخي". */
+function stripPrefixes(words: string[]): string[] {
+  return words.map((w) => (w.length > 3 && "وفبلك".includes(w[0] ?? "") ? w.slice(1) : w));
+}
+
+async function scanBible(
+  words: string[],
+  books: typeof BIBLE_BOOKS,
+): Promise<{ hits: BibleVerseHit[]; truncated: boolean }> {
+  const phrase = words.join(" ");
+  const exact: BibleVerseHit[] = [];
+  const loose: BibleVerseHit[] = [];
   for (const book of books) {
     const folded = await foldedBook(book.id);
     const original = await loadBook(book.id);
     for (const [c, chapter] of folded.entries()) {
       for (const [v, line] of chapter.entries()) {
-        if (words.every((w) => line.includes(w))) {
-          if (hits.length === SEARCH_LIMIT) return { hits, truncated: true };
-          hits.push({
-            book: book.id,
-            chapter: c + 1,
-            verse: v + 1,
-            text: original?.[c]?.[v] ?? "",
-          });
-        }
+        if (!words.every((w) => line.includes(w))) continue;
+        const hit = {
+          book: book.id,
+          chapter: c + 1,
+          verse: v + 1,
+          text: original?.[c]?.[v] ?? "",
+        };
+        const plain = line.replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ");
+        (words.length > 1 && plain.includes(phrase) ? exact : loose).push(hit);
       }
     }
   }
-  return { hits, truncated: false };
+  const all = [...exact, ...loose];
+  return { hits: all.slice(0, SEARCH_LIMIT), truncated: all.length > SEARCH_LIMIT };
+}
+
+/** Finds verses containing every word (any order); verses with the exact phrase come first. */
+export async function searchBible(
+  rawQuery: string,
+  bookId?: number,
+): Promise<{ hits: BibleVerseHit[]; truncated: boolean }> {
+  const words = queryWords(rawQuery);
+  if (words.length === 0) return { hits: [], truncated: false };
+  const books = bookId ? BIBLE_BOOKS.filter((b) => b.id === bookId) : BIBLE_BOOKS;
+  const result = await scanBible(words, books);
+  if (result.hits.length > 0) return result;
+  const stripped = stripPrefixes(words);
+  return stripped.join(" ") === words.join(" ") ? result : scanBible(stripped, books);
 }
 
 export async function bibleVerses(

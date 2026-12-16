@@ -94,3 +94,14 @@ describe("bible features", () => {
     expect(state.settings).toEqual({ size: 20, theme: "default" });
   });
 });
+
+describe("searchBible phrase and prefix handling", () => {
+  it("finds a word written with a conjunction prefix", async () => {
+    const { hits } = await searchBible("وسنتيخي");
+    expect(hits.length).toBeGreaterThan(0);
+  });
+  it("puts verses with the exact phrase first", async () => {
+    const { hits } = await searchBible("الله محبة");
+    expect(foldArabic(hits[0]?.text ?? "")).toContain(foldArabic("الله محبة"));
+  });
+});

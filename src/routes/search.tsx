@@ -124,7 +124,11 @@ function SearchPage() {
       </p>
       <div className="mt-3">
         {results.length === 0 ? (
-          <EmptyState>لا توجد نتائج مطابقة. جرّب كلمات أخرى أو غيّر الفلاتر.</EmptyState>
+          <EmptyState>
+            {bible && bible.hits.length > 0
+              ? "لا توجد نتائج في المكتبة، لكن وُجدت آيات من الكتاب المقدس أدناه."
+              : "لا توجد نتائج مطابقة. جرّب كلمات أخرى أو غيّر الفلاتر."}
+          </EmptyState>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {results.map((item) => (
@@ -142,7 +146,7 @@ function SearchPage() {
             </span>
           </h2>
           <div className="mt-3 grid grid-cols-1 gap-2">
-            {bible.hits.slice(0, 8).map((v) => (
+            {bible.hits.slice(0, 20).map((v) => (
               <Link
                 key={`${v.book}:${v.chapter}:${v.verse}`}
                 to="/bible/$book/$chapter"
@@ -157,7 +161,7 @@ function SearchPage() {
               </Link>
             ))}
           </div>
-          {bible.hits.length > 8 && (
+          {bible.hits.length > 20 && (
             <Link
               to="/bible"
               search={{ q: bibleQ }}
