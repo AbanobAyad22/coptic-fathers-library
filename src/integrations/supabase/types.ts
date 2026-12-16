@@ -23,6 +23,7 @@ export type Database = {
       };
       contents: {
         Row: {
+          published: boolean;
           body: string;
           created_at: string;
           father_id: string;
@@ -35,6 +36,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          published?: boolean;
           body?: string;
           created_at?: string;
           father_id: string;
@@ -46,6 +48,7 @@ export type Database = {
           type: Database["public"]["Enums"]["content_type"];
         };
         Update: {
+          published?: boolean;
           body?: string;
           created_at?: string;
           father_id?: string;
@@ -208,6 +211,7 @@ export type Database = {
         Row: {
           group_id: string;
           joined_at: string;
+          last_read_at: string;
           user_id: string;
         };
         ComputedFields: never;
@@ -329,6 +333,67 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      user_notes: {
+        Row: {
+          content_id: string;
+          created_at: string;
+          id: string;
+          note: string | null;
+          quote: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          content_id: string;
+          created_at?: string;
+          id?: string;
+          note?: string | null;
+          quote?: string | null;
+          user_id?: string;
+        };
+        Update: {
+          content_id?: string;
+          created_at?: string;
+          id?: string;
+          note?: string | null;
+          quote?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "user_notes_content_id_fkey";
+            columns: ["content_id"];
+            isOneToOne: false;
+            referencedRelation: "contents";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      error_logs: {
+        Row: {
+          created_at: string;
+          id: string;
+          message: string;
+          stack: string | null;
+          url: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          message: string;
+          stack?: string | null;
+          url?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          message?: string;
+          stack?: string | null;
+          url?: string | null;
+        };
+        Relationships: [];
       };
       favorites: {
         Row: {
@@ -470,6 +535,10 @@ export type Database = {
       my_group_invitations: {
         Args: Record<PropertyKey, never>;
         Returns: { group_id: string; group_name: string; content_title: string }[];
+      };
+      mark_group_read: {
+        Args: { _group: string };
+        Returns: undefined;
       };
       has_role: {
         Args: {

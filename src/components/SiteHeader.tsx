@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/use-auth";
+import { useGroupUnread } from "@/hooks/use-group-unread";
 import { useReadingPrefs } from "@/hooks/use-reading-prefs";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -34,6 +35,7 @@ function Logo() {
 
 export function SiteHeader() {
   const { user, isAdmin } = useAuth();
+  const unread = useGroupUnread();
   const prefs = useReadingPrefs();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -137,8 +139,11 @@ export function SiteHeader() {
           {user ? (
             <DropdownMenu dir="rtl">
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="حسابي">
+                <Button variant="ghost" size="icon" aria-label="حسابي" className="relative">
                   <User className="size-5" />
+                  {unread.total > 0 && (
+                    <span className="absolute end-1.5 top-1.5 size-2.5 rounded-full bg-[#25D366] ring-2 ring-background" />
+                  )}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-52">
@@ -153,7 +158,17 @@ export function SiteHeader() {
                   <Link to="/collections">مجموعاتي</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link to="/groups">القراءة الجماعية</Link>
+                  <Link to="/notes">ملاحظاتي</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/groups" className="flex w-full items-center justify-between">
+                    القراءة الجماعية
+                    {unread.total > 0 && (
+                      <span className="rounded-full bg-[#25D366] px-1.5 text-xs font-bold text-white">
+                        {unread.total}
+                      </span>
+                    )}
+                  </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link to="/profile">الملف الشخصي</Link>

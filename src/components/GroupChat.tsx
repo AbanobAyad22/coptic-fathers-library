@@ -43,6 +43,8 @@ type Props = {
   isOwner: boolean;
   nameOf: (userId: string) => string;
   sending: boolean;
+  typingNames: string[];
+  onTyping: () => void;
   onSend: (body: string, section: string) => void;
   onDelete: (id: string) => void;
 };
@@ -55,6 +57,8 @@ export function GroupChat({
   isOwner,
   nameOf,
   sending,
+  typingNames,
+  onTyping,
   onSend,
   onDelete,
 }: Props) {
@@ -151,6 +155,11 @@ export function GroupChat({
         })}
       </div>
 
+      {typingNames.length > 0 && (
+        <p className="bg-[#f0f2f5] px-4 pt-1 text-xs text-emerald-700 dark:bg-[#202c33] dark:text-emerald-400">
+          {typingNames.join("، ")} يكتب الآن…
+        </p>
+      )}
       <form
         className="flex items-end gap-2 bg-[#f0f2f5] p-2 dark:bg-[#202c33]"
         onSubmit={(e) => {
@@ -179,7 +188,10 @@ export function GroupChat({
             value={text}
             maxLength={2000}
             placeholder="اكتب رسالة"
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => {
+              setText(e.target.value);
+              onTyping();
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();

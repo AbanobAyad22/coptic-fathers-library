@@ -79,7 +79,7 @@ for f in drizzle/migrations/000*.sql; do docker exec -i supabase_db_svgsaqncpukl
 docker exec supabase_db_svgsaqncpukldwtnjgue psql -U postgres -c "insert into storage.buckets (id,name,public) values ('images','images',false) on conflict do nothing;"
 ```
 
-Put the URL and keys from `npx supabase status -o env` in an untracked `.env.local` (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` and the two `VITE_` equivalents). Restart `npm run dev` to use it; run `npm run db:remote` to switch to the network database in `.env` and `npm run db:local` to come back (restart `npm run dev` after each switch). To point at your own remote project, put its URL and keys in `.env` and apply the files in `drizzle/migrations/` in its SQL editor (`0006_reading_groups.sql` adds the reading-groups tables, `0007_group_realtime.sql` makes the chat live; Realtime must be running).
+Put the URL and keys from `npx supabase status -o env` in an untracked `.env.local` (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` and the two `VITE_` equivalents). Restart `npm run dev` to use it; run `npm run db:remote` to switch to the network database in `.env` and `npm run db:local` to come back (restart `npm run dev` after each switch). To point at your own remote project, put its URL and keys in `.env` and apply the files in `drizzle/migrations/` in its SQL editor (`0006_reading_groups.sql` adds the reading-groups tables, `0007_group_realtime.sql` makes the chat live, `0008_notes_unread_limits.sql` adds notes, unread counts, spam limits, error logs and draft/published; Realtime must be running).
 
 ## Docker
 

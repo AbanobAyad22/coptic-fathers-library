@@ -43,6 +43,7 @@ type ContentForm = {
   topicId: string;
   source: string;
   sourceUrl: string;
+  published: boolean;
 };
 
 function AdminContents() {
@@ -72,7 +73,7 @@ function AdminContents() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("contents")
-        .select("id,title,body,type,father_id,topic_id,source,source_url")
+        .select("id,title,body,type,father_id,topic_id,source,source_url,published")
         .order("created_at", { ascending: false })
         .limit(1000);
       if (error) throw error;
@@ -96,6 +97,7 @@ function AdminContents() {
         topic_id: f.topicId || null,
         source: f.source.trim(),
         source_url: f.sourceUrl.trim() || null,
+        published: f.published,
       };
       const { error } = f.id
         ? await supabase.from("contents").update(row).eq("id", f.id)
@@ -154,6 +156,7 @@ function AdminContents() {
                 topicId: "",
                 source: "",
                 sourceUrl: "",
+                published: true,
               })
             }
           >
@@ -207,6 +210,7 @@ function AdminContents() {
                   <Badge variant="secondary" className="shrink-0">
                     {CONTENT_TYPE_SINGULAR[c.type]}
                   </Badge>
+                  {!c.published && <Badge variant="outline">مسودة</Badge>}
                   <span className="truncate">{fatherName(c.father_id)}</span>
                 </p>
               </div>
@@ -225,6 +229,7 @@ function AdminContents() {
                       topicId: c.topic_id ?? "",
                       source: c.source,
                       sourceUrl: c.source_url ?? "",
+                      published: c.published,
                     })
                   }
                 >
@@ -340,6 +345,14 @@ function AdminContents() {
                   onChange={(e) => set({ sourceUrl: e.target.value })}
                 />
               </div>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={form.published}
+                  onChange={(e) => set({ published: e.target.checked })}
+                />
+                نشر المحتوى (أزل العلامة ليبقى مسودة لا يراها الزوار)
+              </label>
               <Button type="submit" disabled={save.isPending}>
                 حفظ
               </Button>

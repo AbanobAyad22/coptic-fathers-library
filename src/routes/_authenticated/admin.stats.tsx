@@ -1,8 +1,62 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { EmptyState } from "@/components/PageStates";
+import { supabase } from "@/integrations/supabase/client";
 import { getUserStatsFn } from "@/lib/user-stats.functions";
+
+function ErrorLog() {
+  const queryClient = useQueryClient();
+  const { data = [] } = useQuery({
+    queryKey: ["admin", "errors"],
+    queryFn: async () => {
+      const { data: rows, error } = await supabase
+        .from("error_logs")
+        .select("id,message,url,created_at")
+        .order("created_at", { ascending: false })
+        .limit(20);
+      if (error) throw error;
+      return rows;
+    },
+  });
+  const clear = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("error_logs").delete().not("id", "is", null);
+      if (error) throw error;
+    },
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["admin", "errors"] }),
+  });
+  return (
+    <section>
+      <div className="mb-2 flex items-center justify-between">
+        <h2 className="font-bold">أخطاء المتصفح الأخيرة</h2>
+        {data.length > 0 && (
+          <button
+            className="text-xs text-muted-foreground hover:underline"
+            onClick={() => clear.mutate()}
+          >
+            مسح السجل
+          </button>
+        )}
+      </div>
+      {data.length === 0 ? (
+        <p className="text-sm text-muted-foreground">لا أخطاء مسجلة.</p>
+      ) : (
+        <ul className="space-y-1 text-xs">
+          {data.map((e) => (
+            <li key={e.id} className="rounded-md border bg-card p-2" dir="ltr">
+              <span className="font-bold">{e.message}</span>
+              <span className="text-muted-foreground">
+                {" "}
+                — {e.url} — {new Date(e.created_at).toLocaleString()}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
 
 export const Route = createFileRoute("/_authenticated/admin/stats")({
   component: AdminStats,
@@ -70,6 +124,7 @@ function AdminStats() {
           </table>
         </div>
       </section>
+      <ErrorLog />
     </div>
   );
 }

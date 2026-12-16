@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Check, Copy, Flame } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { GroupChat } from "@/components/GroupChat";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { extractSections, inviteUrl, streakOf } from "@/lib/groups";
+import { UNREAD_KEY } from "@/hooks/use-group-unread";
 import { contentQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/groups/$id")({
@@ -72,8 +73,18 @@ function GroupPage() {
   });
 
   const groupFound = !!group.data;
+  const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  const [typing, setTyping] = useState<Record<string, number>>({});
+
+  const markRead = useCallback(() => {
+    void supabase
+      .rpc("mark_group_read", { _group: id })
+      .then(() => queryClient.invalidateQueries({ queryKey: [UNREAD_KEY] }));
+  }, [id, queryClient]);
+
   useEffect(() => {
     if (!groupFound) return;
+    markRead();
     const refetch = () => {
       void queryClient.invalidateQueries({ queryKey: ["group-posts", id] });
       void queryClient.invalidateQueries({ queryKey: ["group-members", id] });
@@ -84,18 +95,48 @@ function GroupPage() {
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "group_posts", filter },
-        refetch,
+        () => {
+          refetch();
+          markRead();
+        },
       )
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "group_progress", filter },
         refetch,
       )
+      .on("broadcast", { event: "typing" }, ({ payload }: { payload: { userId?: string } }) => {
+        const who = payload.userId;
+        if (who && who !== user.id) setTyping((t) => ({ ...t, [who]: Date.now() }));
+      })
       .subscribe();
+    channelRef.current = channel;
     return () => {
+      channelRef.current = null;
       void supabase.removeChannel(channel);
     };
-  }, [groupFound, id, queryClient]);
+  }, [groupFound, id, queryClient, markRead, user.id]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTyping((t) => {
+        const live = Object.entries(t).filter(([, at]) => Date.now() - at < 3500);
+        return live.length === Object.keys(t).length ? t : Object.fromEntries(live);
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const lastTypingSent = useRef(0);
+  const announceTyping = () => {
+    if (Date.now() - lastTypingSent.current < 2000) return;
+    lastTypingSent.current = Date.now();
+    void channelRef.current?.send({
+      type: "broadcast",
+      event: "typing",
+      payload: { userId: user.id },
+    });
+  };
 
   const sections = useMemo(() => extractSections(content.data?.html ?? ""), [content.data]);
 
@@ -311,6 +352,8 @@ function GroupPage() {
           isOwner={isOwner}
           nameOf={nameOf}
           sending={post.isPending}
+          typingNames={Object.keys(typing).map((u) => nameOf(u))}
+          onTyping={announceTyping}
           onSend={(body, section) => post.mutate({ body, section })}
           onDelete={(postId) => removePost.mutate(postId)}
         />

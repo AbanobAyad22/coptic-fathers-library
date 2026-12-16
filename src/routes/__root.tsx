@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { AssistantWidget } from "@/components/AssistantWidget";
 import { BibleSync } from "@/components/BibleSync";
 import { SiteFooter } from "@/components/SiteFooter";
+import { installErrorReporting } from "@/lib/error-report";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/hooks/use-auth";
@@ -141,6 +142,8 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  useEffect(() => installErrorReporting(), []);
 
   useEffect(() => {
     if (import.meta.env.PROD && "serviceWorker" in navigator) {

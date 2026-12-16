@@ -57,3 +57,32 @@ export function clearHistory(): void {
     // Nothing to clear.
   }
 }
+
+const POS_KEY = "readingPositions";
+
+function readPositions(): Record<string, number> {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(POS_KEY) ?? "{}");
+    return typeof parsed === "object" && parsed !== null ? (parsed as Record<string, number>) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Reading progress (0 to 1) for an item, remembered on this device. */
+export function getProgress(id: string): number {
+  const v = readPositions()[id];
+  return typeof v === "number" && v >= 0 && v <= 1 ? v : 0;
+}
+
+export function saveProgress(id: string, ratio: number): void {
+  try {
+    const all = readPositions();
+    all[id] = Math.min(1, Math.max(0, Math.round(ratio * 100) / 100));
+    const keys = Object.keys(all);
+    for (const k of keys.slice(0, Math.max(0, keys.length - MAX))) delete all[k];
+    localStorage.setItem(POS_KEY, JSON.stringify(all));
+  } catch {
+    // Storage can be blocked; progress is optional.
+  }
+}

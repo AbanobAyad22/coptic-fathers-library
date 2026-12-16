@@ -57,6 +57,13 @@
       "when": 1797653272687,
       "tag": "0007_group_realtime",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797653273687,
+      "tag": "0008_notes_unread_limits",
+      "breakpoints": true
     }
   ]
 }

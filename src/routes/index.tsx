@@ -7,6 +7,7 @@ import { FatherAvatar } from "@/components/FatherAvatar";
 import { EmptyState, RouteError, RouteNotFound } from "@/components/PageStates";
 import { SearchBox } from "@/components/SearchBox";
 import { formatRef } from "@/lib/bible-books";
+import { ContinueReading } from "@/components/ContinueReading";
 import { DailyReading } from "@/components/DailyReading";
 import { verseOfDayQuery } from "@/lib/bible-queries";
 import { homeQuery } from "@/lib/queries";
@@ -81,6 +82,8 @@ function Index() {
       </section>
 
       <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-10 sm:px-6 lg:px-8">
+        <ContinueReading />
+
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-[1.4fr_1fr]">
           {verse ? (
             <section

@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { EmptyState, PageContainer } from "@/components/PageStates";
 import { Button } from "@/components/ui/button";
+import { useGroupUnread } from "@/hooks/use-group-unread";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/groups/")({
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/_authenticated/groups/")({
 
 function GroupsPage() {
   const queryClient = useQueryClient();
+  const unread = useGroupUnread();
   const groups = useQuery({
     queryKey: ["groups"],
     queryFn: async () => {
@@ -95,7 +97,14 @@ function GroupsPage() {
               params={{ id: g.id }}
               className="block rounded-lg border bg-card p-4 transition-colors hover:bg-accent"
             >
-              <p className="font-medium">{g.name}</p>
+              <p className="flex items-center justify-between gap-2 font-medium">
+                {g.name}
+                {(unread.byGroup[g.id] ?? 0) > 0 && (
+                  <span className="rounded-full bg-[#25D366] px-2 text-xs font-bold text-white">
+                    {unread.byGroup[g.id]}
+                  </span>
+                )}
+              </p>
               <p className="text-xs text-muted-foreground">
                 {(g.content as unknown as { title: string } | null)?.title}
               </p>

@@ -12,10 +12,11 @@ import { ShareButton } from "@/components/ShareButton";
 import { TableOfContents } from "@/components/TableOfContents";
 import { Badge } from "@/components/ui/badge";
 import { CONTENT_TYPE_SINGULAR } from "@/lib/content-types";
+import { SaveNote } from "@/components/SaveNote";
 import { ShareSelection } from "@/components/ShareSelection";
 import { StartGroup } from "@/components/StartGroup";
 import { contentQuery } from "@/lib/queries";
-import { recordView } from "@/lib/reading-history";
+import { getProgress, recordView, saveProgress } from "@/lib/reading-history";
 
 export const Route = createFileRoute("/content/$id")({
   validateSearch: (s: Record<string, unknown>): { group?: string } =>
@@ -89,6 +90,26 @@ function ContentPage() {
     });
   }, [item.id, item.title, item.type, item.fatherSlug, item.fatherName]);
 
+  useEffect(() => {
+    const article = document.getElementById("article-body");
+    if (!article) return;
+    const span = () => article.offsetHeight + article.offsetTop - window.innerHeight;
+    const saved = getProgress(item.id);
+    if (saved > 0.02 && saved < 0.98 && !window.location.hash) {
+      window.scrollTo({ top: saved * Math.max(1, span()) });
+    }
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onScroll = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => saveProgress(item.id, window.scrollY / Math.max(1, span())), 400);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [item.id]);
+
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:py-10">
       <ReadingProgress />
@@ -146,6 +167,7 @@ function ContentPage() {
         <ShareButton title={item.title} text={`${item.title} — ${item.fatherName}`} />
         <FavoriteButton contentId={item.id} />
         <AddToCollection contentId={item.id} />
+        <SaveNote contentId={item.id} />
         <StartGroup contentId={item.id} title={item.title} />
         {group && <ShareSelection groupId={group} />}
       </div>
