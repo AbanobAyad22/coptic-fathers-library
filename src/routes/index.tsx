@@ -56,8 +56,7 @@ function Index() {
         <div className="relative mx-auto grid max-w-6xl items-center gap-5 px-4 py-6 sm:px-6 lg:py-20 sm:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8">
           <div className="relative z-10 flex flex-col items-start gap-2 text-right lg:gap-5">
             <h1 className="max-w-2xl font-serif text-2xl font-bold leading-[1.9] text-gold drop-shadow-sm sm:text-3xl lg:text-4xl">
-              ثُمَّ كَلَّمَهُمْ يَسُوعُ أَيْضًا قَائِلًا: أَنَا هُوَ نُورُ ٱلْعَالَمِ. مَنْ يَتْبَعْنِي فَلَا يَمْشِي فِي ٱلظُّلْمَةِ بَلْ يَكُونُ لَهُ
-              نُورُ ٱلْحَيَاةِ.
+              أنا هو نور العالم. من يتبعني فلا يمشي في الظلمة بل يكون له نور الحياة
             </h1>
             <p className="font-serif text-lg text-primary-foreground/80 dark:text-foreground/80 lg:text-xl">
               — يوحنا 8:12
