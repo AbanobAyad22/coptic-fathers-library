@@ -58,6 +58,52 @@
 
 - الكود نظيف ومقسم لمكونات (components) قابلة لإعادة الاستخدام.
 
+## الميزات الموجودة في الموقع (Features)
+
+الموقع عربي بالكامل (RTL) ومصمم للموبايل أولاً. على الموبايل يظهر شريط تنقل سفلي (الرئيسية، الآباء، بحث، الكتاب، المفضلة)، وعلى الكمبيوتر قائمة علوية.
+
+### للزائر (بدون تسجيل)
+
+- **الصفحة الرئيسية** (`/`): آية اليوم، القراءة اليومية، بحث سريع باقتراحات فورية، وبطاقات الآباء.
+- **الآباء** (`/fathers`, `/fathers/<slug>`): صفحة لكل أب فيها الصورة والنبذة وتبويبات: كتب، عظات، مقالات، تأملات، أقوال، وقصة حياته.
+- **صفحة المحتوى** (`/content/<id>`): نص مريح للقراءة مع اسم الأب والمصدر ورابط المصدر (مثل Google Drive)، فهرس للعناوين، شريط تقدم القراءة، مشاركة، محتوى ذو صلة، وتذكّر مكان التوقف («أكمل القراءة»).
+- **المواضيع** (`/topics`, `/topics/<slug>`): تصفح المحتوى حسب الموضوع (الصلاة، التوبة، المحبة، الصوم…).
+- **الأقوال** (`/quotes`): بطاقات اقتباسات يمكن نسخها أو مشاركتها كصورة، مع «اقتباس اليوم» الذي يتغير يومياً.
+- **البحث** (`/search`): بحث بالكلمات في المحتوى والكتاب المقدس مع فلاتر (الأب، النوع، الموضوع). البحث يتجاهل التشكيل والفروق الإملائية الشائعة في العربية، والاقتراحات تشمل كلمات الكتاب المقدس والآيات وعناوين المكتبة وأسماء الآباء.
+- **الكتاب المقدس** (`/bible`): القراءة بالسفر والأصحاح، الانتقال إلى آية محددة، وخطط قراءة (الأناجيل الأربعة، العهد الجديد، المزامير، الأمثال…).
+- **الترانيم** (`/songs`): قائمة ترانيم بالتصنيف وصفحة لكل ترنيمة.
+- **المساعد الذكي** (زر عائم): يبحث في مكتبة الآباء والكتاب المقدس ويرد بنتائج مع روابطها. يفهم أسئلة مثل «أكثر كتاب بيتقرى» (بحسب عدد مرات القراءة). مع مفتاح `AI_API_KEY` يكتب ملخصاً قصيراً مبنياً فقط على ما وجده.
+- **التواصل** (`/contact`) و**عن الموقع** (`/about`): نموذج تواصل محمي (honeypot وتحقق على الخادم)، وصفحة الهدف وحقوق النشر.
+- **تحسينات القراءة:** تكبير وتصغير الخط، الوضع الليلي، حفظ أسفار الكتاب المقدس للقراءة بدون إنترنت، `sitemap.xml` وبيانات SEO لكل صفحة.
+
+### للمستخدم المسجل
+
+التسجيل بالإيميل وكلمة المرور (مع استرجاع كلمة المرور)، أو بحساب Google / Facebook.
+
+- **المفضلة** (`/favorites`): حفظ المحتوى والترانيم المفضلة.
+- **مجموعاتي** (`/collections`): تنظيم المحتوى في مجموعات خاصة.
+- **ملاحظاتي** (`/notes`) و**علاماتي** (`/bible/my`): علامات وتظليل وملاحظات على آيات الكتاب المقدس، تتزامن بين الأجهزة.
+- **القراءة الجماعية** (`/groups`): إنشاء مجموعة قراءة لكتاب معين بكود دعوة (`/join/<code>`)، ودردشة مباشرة داخل المجموعة، ومشاركة مقاطع من النص، وعداد للرسائل غير المقروءة.
+- **الملف الشخصي** (`/profile`): الاسم والصورة والبيانات.
+
+### لوحة التحكم (`/admin`)
+
+للمشرفين والمحررين فقط (الصلاحية في جدول `user_roles` وقائمة `admin_emails`):
+
+- **الآباء:** إضافة وتعديل وحذف الآباء مع رفع الصور.
+- **المحتوى:** نموذج بسيط (الأب، العنوان، المصدر، رابط الكتاب) مع «خيارات إضافية» (النوع، الموضوع، النص بمحرر غني)، واستيراد جماعي CSV/JSON، وحالة مسودة/منشور.
+- **الموضوعات:** إضافة وتعديل الموضوعات.
+- **الرسائل:** رسائل التواصل الواردة.
+- **المحررون:** منح صلاحية التحرير بالإيميل أو الموافقة على طلبات المحررين. **مالك الموقع** (أقدم حساب مشرف) فقط يستطيع سحب الصلاحيات.
+- **الإحصائيات:** عدد المسجلين وآخر من دخل وأخطاء الموقع (تحتاج `SUPABASE_SERVICE_ROLE_KEY`).
+
+### الأمان والبنية
+
+- القراءة العامة تمر عبر server functions (`src/lib/library.functions.ts`)، والكتابة للمستخدم المسجل عبر Supabase تحت سياسات RLS.
+- كل HTML مخزّن يُنظَّف على الخادم قبل العرض.
+- الصور في bucket خاص وتُخدَم عبر `/api/images/*`.
+- عدّاد القراءات (`content_views`) يعمل عبر دوال RPC فقط، وتقديره تقريبي.
+
 ## Development
 
 Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
@@ -79,7 +125,7 @@ for f in drizzle/migrations/000*.sql; do docker exec -i supabase_db_svgsaqncpukl
 docker exec supabase_db_svgsaqncpukldwtnjgue psql -U postgres -c "insert into storage.buckets (id,name,public) values ('images','images',false) on conflict do nothing;"
 ```
 
-Put the URL and keys from `npx supabase status -o env` in an untracked `.env.local` (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` and the two `VITE_` equivalents). Restart `npm run dev` to use it; run `npm run db:remote` to switch to the network database in `.env` and `npm run db:local` to come back (restart `npm run dev` after each switch). To point at your own remote project, put its URL and keys in `.env` and apply the files in `drizzle/migrations/` in its SQL editor (`0006_reading_groups.sql` adds the reading-groups tables, `0007_group_realtime.sql` makes the chat live, `0008_notes_unread_limits.sql` adds notes, unread counts, spam limits, error logs and draft/published; Realtime must be running).
+Put the URL and keys from `npx supabase status -o env` in an untracked `.env.local` (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` and the two `VITE_` equivalents). Restart `npm run dev` to use it; run `npm run db:remote` to switch to the network database in `.env` and `npm run db:local` to come back (restart `npm run dev` after each switch). To point at your own remote project, put its URL and keys in `.env` and apply the files in `drizzle/migrations/` in its SQL editor (`0006_reading_groups.sql` adds the reading-groups tables, `0007_group_realtime.sql` makes the chat live, `0008_notes_unread_limits.sql` adds notes, unread counts, spam limits, error logs and draft/published; Realtime must be running; `0009_content_views.sql` adds the most-read counter).
 
 ## Docker
 
