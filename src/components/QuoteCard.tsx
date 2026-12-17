@@ -82,7 +82,9 @@ export function QuoteCard({
           {quote.fatherName}
         </Link>
         {quote.source && (
-          <span className="block text-xs text-muted-foreground">المصدر: {quote.source}</span>
+          <span className="block break-words text-xs text-muted-foreground [overflow-wrap:anywhere]">
+            المصدر: {quote.source}
+          </span>
         )}
       </figcaption>
       <div className={cn("flex flex-wrap gap-2", featured && "justify-center")}>

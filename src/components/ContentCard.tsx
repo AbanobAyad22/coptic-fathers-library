@@ -17,7 +17,7 @@ export function ContentCard({ item }: { item: ContentItemDTO }) {
       </div>
       <h3 className="font-bold leading-snug text-foreground group-hover:text-gold">{item.title}</h3>
       <p className="reading line-clamp-3 text-muted-foreground">{item.excerpt}</p>
-      <p className="mt-auto pt-1 text-xs text-muted-foreground">
+      <p className="mt-auto break-words pt-1 text-xs text-muted-foreground [overflow-wrap:anywhere]">
         <span className="font-semibold text-foreground">{item.fatherName}</span>
         {item.source && <span> · المصدر: {item.source}</span>}
       </p>

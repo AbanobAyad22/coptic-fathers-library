@@ -156,7 +156,7 @@ function ContentPage() {
         dangerouslySetInnerHTML={{ __html: item.html }}
       />
 
-      <aside className="mt-8 rounded-xl border bg-card p-4 text-sm">
+      <aside className="mt-8 min-w-0 break-words rounded-xl border bg-card p-4 text-sm [overflow-wrap:anywhere]">
         {item.source && (
           <p>
             <span className="font-bold">المصدر: </span>
