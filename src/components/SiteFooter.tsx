@@ -14,8 +14,8 @@ export function SiteFooter() {
 
   return (
     <footer className="mt-2 border-t pb-20 lg:pb-0 bg-card/60">
-      <div className="mx-auto grid max-w-5xl grid-cols-1 gap-8 px-4 py-10 text-sm md:grid-cols-3">
-        <div>
+      <div className="mx-auto grid max-w-5xl grid-cols-2 gap-x-4 gap-y-8 px-4 py-10 text-sm md:grid-cols-3 md:gap-8">
+        <div className="col-span-2 md:col-span-1">
           <p className="text-lg font-bold text-foreground">مكتبة الآباء</p>
           <CopticWord className="mt-2 h-4 w-auto text-gold" />
           <p className="mt-1 text-sm font-semibold text-gold">أنا هو نور العالم</p>
