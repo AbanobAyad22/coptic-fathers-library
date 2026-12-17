@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { History, Lightbulb, Send, Sparkles, X } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -86,12 +86,89 @@ function EntryLink({ entry, onNavigate }: { entry: Entry; onNavigate: () => void
   );
 }
 
+const POS_KEY = "assistantPos";
+
 export function AssistantWidget() {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [messages, setMessages] = useState<Message[]>([GREETING]);
   const endRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const didDrag = useRef(false);
+  const drag = useRef<{ dx: number; dy: number; x0: number; y0: number; moved: boolean } | null>(
+    null,
+  );
+  // Draggable launcher: null keeps the default corner, otherwise a saved left/top in px.
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(POS_KEY) ?? "null") as {
+        left: number;
+        top: number;
+      } | null;
+      if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+        setPos({
+          left: Math.min(Math.max(saved.left, 8), document.documentElement.clientWidth - 52),
+          top: Math.min(Math.max(saved.top, 64), window.innerHeight - 120),
+        });
+      }
+    } catch {
+      // ignore corrupt saved position
+    }
+  }, []);
+
+  function onDragStart(e: PointerEvent<HTMLButtonElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    drag.current = {
+      dx: e.clientX - r.left,
+      dy: e.clientY - r.top,
+      x0: e.clientX,
+      y0: e.clientY,
+      moved: false,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+
+  function onDragMove(e: PointerEvent<HTMLButtonElement>) {
+    const d = drag.current;
+    if (!d) return;
+    if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 6) return;
+    d.moved = true;
+    const w = e.currentTarget.offsetWidth;
+    const h = e.currentTarget.offsetHeight;
+    setPos({
+      left: Math.min(Math.max(e.clientX - d.dx, 4), document.documentElement.clientWidth - w - 4),
+      top: Math.min(Math.max(e.clientY - d.dy, 60), window.innerHeight - h - 4),
+    });
+  }
+
+  function onDragEnd(e: PointerEvent<HTMLButtonElement>) {
+    const d = drag.current;
+    drag.current = null;
+    didDrag.current = !!d?.moved;
+    if (!d?.moved) return;
+    // Snap to the nearest side so it never covers the reading column.
+    const w = e.currentTarget.offsetWidth;
+    const left =
+      e.clientX - d.dx + w / 2 < document.documentElement.clientWidth / 2
+        ? 8
+        : document.documentElement.clientWidth - w - 8;
+    const next = {
+      left,
+      top: Math.min(
+        Math.max(e.clientY - d.dy, 60),
+        window.innerHeight - e.currentTarget.offsetHeight - 4,
+      ),
+    };
+    setPos(next);
+    try {
+      localStorage.setItem(POS_KEY, JSON.stringify(next));
+    } catch {
+      // storage unavailable
+    }
+  }
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -393,8 +470,21 @@ export function AssistantWidget() {
       )}
 
       <Button
+        ref={btnRef}
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onPointerDown={onDragStart}
+        onPointerMove={onDragMove}
+        onPointerUp={onDragEnd}
+        onPointerCancel={onDragEnd}
+        style={
+          pos
+            ? { left: pos.left, top: pos.top, bottom: "auto", touchAction: "none" }
+            : { touchAction: "none" }
+        }
+        onClick={() => {
+          if (!didDrag.current) setOpen((v) => !v);
+          didDrag.current = false;
+        }}
         aria-expanded={open}
         aria-label={open ? "إغلاق المساعد" : "فتح مساعد المكتبة"}
         className="fixed bottom-[4.75rem] left-3 z-40 size-11 gap-2 rounded-full p-0 opacity-90 shadow-lg lg:bottom-4 lg:left-4 lg:h-12 lg:w-auto lg:px-5 lg:opacity-100"
