@@ -9,6 +9,7 @@ import {
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
+import { useEffect } from "react";
 import { z } from "zod";
 
 import { ContentCard } from "@/components/ContentCard";
@@ -77,6 +78,12 @@ function FatherPage() {
   const tabs = [...CONTENT_TYPES, LIFE];
   const firstWithContent = CONTENT_TYPES.find((t) => contents.some((c) => c.type === t));
   const active = tabs.includes(tab) ? tab : (firstWithContent ?? LIFE);
+
+  useEffect(() => {
+    document
+      .querySelector<HTMLElement>('[role="tab"][data-state="active"]')
+      ?.scrollIntoView({ inline: "center", block: "nearest" });
+  }, [active]);
   const years = formatYears(father.birthYear, father.reposeYear);
 
   return (
@@ -102,7 +109,7 @@ function FatherPage() {
         onValueChange={(value) => void navigate({ to: ".", search: { tab: value }, replace: true })}
         className="mt-8 min-w-0"
       >
-        <div className="sticky top-14 z-20 -mx-4 max-w-[100vw] overflow-x-auto overscroll-x-contain bg-background/90 px-4 pb-2 pt-2 backdrop-blur lg:top-16 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="sticky top-14 z-20 -mx-4 max-w-[100vw] overflow-x-auto overscroll-x-contain bg-background/90 px-4 pb-2 pt-2 backdrop-blur [mask-image:linear-gradient(to_right,transparent,black_1.25rem,black_calc(100%-1.25rem),transparent)] [scrollbar-width:none] md:[scrollbar-width:thin] lg:top-16 [&::-webkit-scrollbar]:hidden">
           <TabsList className="h-auto w-max gap-2 bg-transparent p-0">
             {CONTENT_TYPES.map((type) => {
               const Icon = TAB_ICONS[type];
