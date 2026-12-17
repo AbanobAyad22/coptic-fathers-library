@@ -39,7 +39,7 @@ const PILL =
 const COUNT =
   "rounded-full bg-muted px-1.5 text-xs tabular-nums text-muted-foreground group-data-[state=active]:bg-white/20 group-data-[state=active]:text-primary-foreground";
 const PANEL =
-  "mt-5 duration-300 animate-in fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none";
+  "mt-5 max-h-[65vh] overflow-y-auto overscroll-contain rounded-xl pb-2 [scrollbar-width:thin] lg:max-h-[70vh] duration-300 animate-in fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none";
 
 export const Route = createFileRoute("/fathers/$slug")({
   validateSearch: z.object({ tab: z.string().default("").catch("") }),
