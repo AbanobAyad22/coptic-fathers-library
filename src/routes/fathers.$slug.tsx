@@ -100,9 +100,9 @@ function FatherPage() {
         dir="rtl"
         value={active}
         onValueChange={(value) => void navigate({ to: ".", search: { tab: value }, replace: true })}
-        className="mt-8"
+        className="mt-8 min-w-0"
       >
-        <div className="-mx-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="-mx-4 max-w-[100vw] overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <TabsList className="h-auto w-max gap-2 bg-transparent p-0">
             {CONTENT_TYPES.map((type) => {
               const Icon = TAB_ICONS[type];
