@@ -102,7 +102,7 @@ function FatherPage() {
         onValueChange={(value) => void navigate({ to: ".", search: { tab: value }, replace: true })}
         className="mt-8 min-w-0"
       >
-        <div className="-mx-4 max-w-[100vw] overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="sticky top-14 z-20 -mx-4 max-w-[100vw] overflow-x-auto overscroll-x-contain bg-background/90 px-4 pb-2 pt-2 backdrop-blur lg:top-16 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <TabsList className="h-auto w-max gap-2 bg-transparent p-0">
             {CONTENT_TYPES.map((type) => {
               const Icon = TAB_ICONS[type];
