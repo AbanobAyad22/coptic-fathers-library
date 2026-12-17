@@ -431,14 +431,14 @@ export function AssistantWidget() {
             <div ref={endRef} />
           </div>
 
-          <div className="flex gap-1.5 overflow-x-auto border-t px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex max-h-24 shrink-0 flex-wrap gap-1.5 overflow-y-auto border-t px-3 py-2">
             {QUICK.map((chip) => (
               <button
                 key={chip.label}
                 type="button"
                 disabled={busy}
                 onClick={() => void ask(chip.query)}
-                className="inline-flex shrink-0 items-center gap-1 rounded-full border bg-background px-3 py-1 text-xs font-semibold text-muted-foreground hover:border-gold/60 hover:text-foreground disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-full border bg-background px-3 py-1 text-xs font-semibold text-muted-foreground hover:border-gold/60 hover:text-foreground disabled:opacity-50"
               >
                 {chip.label === "آخر ما قرأته" && <History className="size-3" aria-hidden />}
                 {chip.label}
