@@ -174,6 +174,7 @@ docker exec <db-container> psql -U postgres -c "insert into storage.buckets (id,
 | `SUPABASE_SERVICE_ROLE_KEY`                                    | للإحصائيات والمحررين | **سر**: للخادم فقط. لا تضعه بـ `VITE_` ولا كـ build argument                  |
 | `VITE_SITE_URL`                                                | موصى به              | عنوان الموقع للروابط الأساسية و`sitemap.xml`                                  |
 | `RESEND_API_KEY`, `CONTACT_NOTIFY_EMAIL`, `CONTACT_FROM_EMAIL` | اختياري              | تنبيه بالإيميل عند وصول رسالة تواصل (الرسائل تُحفظ دائماً وتظهر في لوحة التحكم) |
+| `SEND_EMAIL_HOOK_SECRET`, `AUTH_FROM_EMAIL`                    | اختياري              | إرسال رسائل التسجيل وتغيير كلمة المرور من الموقع عبر Resend (بدل Supabase)     |
 | `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`                        | اختياري              | ردود ذكية في المساعد (أي API متوافق مع OpenAI). بدونها يعمل المساعد بالقواعد  |
 | `VITE_ANALYTICS_SRC`, `VITE_ANALYTICS_ID`                      | اختياري              | تحليلات بأسلوب Umami                                                          |
 

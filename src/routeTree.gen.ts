@@ -42,6 +42,7 @@ import { Route as AuthenticatedAdminTopicsRouteImport } from './routes/_authenti
 import { Route as AuthenticatedGroupsIndexRouteImport } from './routes/_authenticated/groups.index'
 import { Route as AuthenticatedGroupsIdRouteImport } from './routes/_authenticated/groups.$id'
 import { Route as AuthenticatedJoinCodeRouteImport } from './routes/_authenticated/join.$code'
+import { Route as ApiAuthSendEmailRouteImport } from './routes/api/auth/send-email'
 import { Route as ApiImagesSplatRouteImport } from './routes/api/images/$'
 import { Route as BibleBookIndexRouteImport } from './routes/bible.$book.index'
 import { Route as BibleBookChapterRouteImport } from './routes/bible.$book.$chapter'
@@ -216,6 +217,11 @@ const AuthenticatedJoinCodeRoute = AuthenticatedJoinCodeRouteImport.update({
   path: '/join/$code',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiAuthSendEmailRoute = ApiAuthSendEmailRouteImport.update({
+  id: '/api/auth/send-email',
+  path: '/api/auth/send-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiImagesSplatRoute = ApiImagesSplatRouteImport.update({
   id: '/api/images/$',
   path: '/api/images/$',
@@ -263,6 +269,7 @@ export interface FileRoutesByFullPath {
   '/admin/topics': typeof AuthenticatedAdminTopicsRoute
   '/groups/$id': typeof AuthenticatedGroupsIdRoute
   '/join/$code': typeof AuthenticatedJoinCodeRoute
+  '/api/auth/send-email': typeof ApiAuthSendEmailRoute
   '/api/images/$': typeof ApiImagesSplatRoute
   '/bible/$book/$chapter': typeof BibleBookChapterRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
@@ -299,6 +306,7 @@ export interface FileRoutesByTo {
   '/admin/topics': typeof AuthenticatedAdminTopicsRoute
   '/groups/$id': typeof AuthenticatedGroupsIdRoute
   '/join/$code': typeof AuthenticatedJoinCodeRoute
+  '/api/auth/send-email': typeof ApiAuthSendEmailRoute
   '/api/images/$': typeof ApiImagesSplatRoute
   '/bible/$book/$chapter': typeof BibleBookChapterRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
@@ -338,6 +346,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/topics': typeof AuthenticatedAdminTopicsRoute
   '/_authenticated/groups/$id': typeof AuthenticatedGroupsIdRoute
   '/_authenticated/join/$code': typeof AuthenticatedJoinCodeRoute
+  '/api/auth/send-email': typeof ApiAuthSendEmailRoute
   '/api/images/$': typeof ApiImagesSplatRoute
   '/bible/$book/$chapter': typeof BibleBookChapterRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
@@ -377,6 +386,7 @@ export interface FileRouteTypes {
     | '/admin/topics'
     | '/groups/$id'
     | '/join/$code'
+    | '/api/auth/send-email'
     | '/api/images/$'
     | '/bible/$book/$chapter'
     | '/admin/'
@@ -413,6 +423,7 @@ export interface FileRouteTypes {
     | '/admin/topics'
     | '/groups/$id'
     | '/join/$code'
+    | '/api/auth/send-email'
     | '/api/images/$'
     | '/bible/$book/$chapter'
     | '/admin'
@@ -451,6 +462,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/topics'
     | '/_authenticated/groups/$id'
     | '/_authenticated/join/$code'
+    | '/api/auth/send-email'
     | '/api/images/$'
     | '/bible/$book/$chapter'
     | '/_authenticated/admin/'
@@ -478,6 +490,7 @@ export interface RootRouteChildren {
   FathersIndexRoute: typeof FathersIndexRoute
   SongsIndexRoute: typeof SongsIndexRoute
   TopicsIndexRoute: typeof TopicsIndexRoute
+  ApiAuthSendEmailRoute: typeof ApiAuthSendEmailRoute
   ApiImagesSplatRoute: typeof ApiImagesSplatRoute
   BibleBookChapterRoute: typeof BibleBookChapterRoute
   BibleBookIndexRoute: typeof BibleBookIndexRoute
@@ -716,6 +729,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedJoinCodeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/auth/send-email': {
+      id: '/api/auth/send-email'
+      path: '/api/auth/send-email'
+      fullPath: '/api/auth/send-email'
+      preLoaderRoute: typeof ApiAuthSendEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/images/$': {
       id: '/api/images/$'
       path: '/api/images/$'
@@ -806,6 +826,7 @@ const rootRouteChildren: RootRouteChildren = {
   FathersIndexRoute: FathersIndexRoute,
   SongsIndexRoute: SongsIndexRoute,
   TopicsIndexRoute: TopicsIndexRoute,
+  ApiAuthSendEmailRoute: ApiAuthSendEmailRoute,
   ApiImagesSplatRoute: ApiImagesSplatRoute,
   BibleBookChapterRoute: BibleBookChapterRoute,
   BibleBookIndexRoute: BibleBookIndexRoute,
