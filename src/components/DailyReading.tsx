@@ -1,8 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { Flame } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { getBook } from "@/lib/bible-books";
 import { getPlan } from "@/lib/bible-plans";
+import { cairoDateString } from "@/lib/daily-quote";
 import { readingStreak, todayNumber, useBibleState } from "@/lib/bible-store";
 
 const PSALMS = 150;
@@ -16,7 +18,11 @@ const GOSPEL_CHAPTERS = [
 /** Today's reading: the next chapter of the user's plan, or a Psalm and a Gospel chapter. */
 export function DailyReading() {
   const state = useBibleState();
-  const day = todayNumber();
+  // Server and first client render must agree, so start from the Cairo day and switch to the device's day after mount.
+  const [day, setDay] = useState(() =>
+    Math.floor(Date.parse(`${cairoDateString(new Date())}T00:00:00Z`) / 86_400_000),
+  );
+  useEffect(() => setDay(todayNumber()), []);
   const plan = state.plan ? getPlan(state.plan.id) : undefined;
   const streak = readingStreak(state.days);
 
