@@ -3,7 +3,7 @@ import { Flame } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { getBook } from "@/lib/bible-books";
-import { getPlan } from "@/lib/bible-plans";
+import { getPlan, type PlanChapter } from "@/lib/bible-plans";
 import { cairoDateString } from "@/lib/daily-quote";
 import { readingStreak, todayNumber, useBibleState } from "@/lib/bible-store";
 
@@ -26,13 +26,12 @@ export function DailyReading() {
   const plan = state.plan ? getPlan(state.plan.id) : undefined;
   const streak = readingStreak(state.days);
 
-  const items: { book: number; chapter: number }[] = [];
+  const items: PlanChapter[] = [];
   let progress: { done: number; total: number; name: string } | null = null;
   if (plan && state.plan) {
-    const next = plan.chapters.findIndex((_, i) => !state.plan?.done.includes(i));
-    const chosen = next === -1 ? undefined : plan.chapters[next];
-    if (chosen) items.push(chosen);
-    progress = { done: state.plan.done.length, total: plan.chapters.length, name: plan.name };
+    const next = plan.days.findIndex((_, i) => !state.plan?.done.includes(i));
+    if (next !== -1) items.push(...plan.days[next]!);
+    progress = { done: state.plan.done.length, total: plan.days.length, name: plan.name };
   }
   if (items.length === 0) {
     items.push({ book: 19, chapter: (day % PSALMS) + 1 });
@@ -63,12 +62,12 @@ export function DailyReading() {
       <div className="mt-4 flex flex-wrap gap-2">
         {items.map((c) => (
           <Link
-            key={`${c.book}:${c.chapter}`}
+            key={`${c.book}:${c.chapter}:${c.verses ?? ""}`}
             to="/bible/$book/$chapter"
             params={{ book: String(c.book), chapter: String(c.chapter) }}
             className="rounded-lg border bg-background px-4 py-2 text-sm font-bold hover:border-gold/60 hover:text-gold"
           >
-            {getBook(c.book)?.name} {c.chapter}
+            {getBook(c.book)?.name} {c.verses ?? c.chapter}
           </Link>
         ))}
       </div>

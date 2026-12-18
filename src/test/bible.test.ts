@@ -66,7 +66,7 @@ describe("bible features", () => {
       expect(c?.verses[verse - 1], `${book}:${chapter}:${verse}`).toBeTruthy();
     }
     for (const plan of READING_PLANS) {
-      for (const c of plan.chapters) {
+      for (const c of plan.days.flat()) {
         expect(await bibleChapter(c.book, c.chapter)).not.toBeNull();
       }
     }

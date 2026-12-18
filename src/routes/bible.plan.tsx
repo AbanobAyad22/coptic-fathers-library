@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 
 import { PageContainer, RouteError, RouteNotFound } from "@/components/PageStates";
 import { getBook } from "@/lib/bible-books";
-import { getPlan, READING_PLANS } from "@/lib/bible-plans";
+import { dayLabel, getPlan, READING_PLANS } from "@/lib/bible-plans";
 import { startPlan, stopPlan, todayNumber, togglePlanDay, useBibleState } from "@/lib/bible-store";
 
 export const Route = createFileRoute("/bible/plan")({
@@ -12,7 +12,8 @@ export const Route = createFileRoute("/bible/plan")({
       { title: "خطة قراءة الكتاب المقدس — مكتبة الآباء" },
       {
         name: "description",
-        content: "خطط قراءة يومية للكتاب المقدس: الأناجيل والعهد الجديد والمزامير والأمثال.",
+        content:
+          "خطط قراءة يومية للكتاب المقدس: الكتاب المقدس في سنة أو سنتين، رسائل بولس، الأناجيل المتوازية، والمزامير والأمثال.",
       },
     ],
   }),
@@ -41,6 +42,12 @@ function PlanPage() {
           <p className="mt-2 text-sm text-muted-foreground">
             اختر خطة وابدأ اليوم. يُحفظ تقدمك على هذا الجهاز فقط.
           </p>
+          <Link
+            to="/bible/gospels"
+            className="mt-4 inline-block rounded-lg border bg-card px-3 py-2 text-sm font-semibold hover:border-gold"
+          >
+            جدول الأناجيل المتوازية
+          </Link>
           <ul className="mt-5 grid gap-3 sm:grid-cols-2">
             {READING_PLANS.map((p) => (
               <li
@@ -72,14 +79,13 @@ function ActivePlan() {
   const plan = active ? getPlan(active.id) : undefined;
   if (!active || !plan) return null;
 
-  const total = plan.chapters.length;
+  const total = plan.days.length;
   const day = Math.min(Math.max(todayNumber() - active.start, 0), total - 1);
   const doneCount = active.done.filter((i) => i >= 0 && i < total).length;
   const percent = Math.round((doneCount / total) * 100);
-  const nextUnread = plan.chapters.findIndex((_, i) => !active.done.includes(i));
+  const nextUnread = plan.days.findIndex((_, i) => !active.done.includes(i));
   const todayIndex = active.done.includes(day) && nextUnread >= 0 ? nextUnread : day;
-  const today = plan.chapters[todayIndex];
-  const todayBook = today ? getBook(today.book) : undefined;
+  const today = plan.days[todayIndex];
 
   return (
     <div className="mt-4 space-y-6">
@@ -111,20 +117,21 @@ function ActivePlan() {
         </p>
       </div>
 
-      {today && todayBook && doneCount < total && (
+      {today && doneCount < total && (
         <div className="rounded-xl border-2 border-gold/60 bg-card p-4 shadow-soft">
           <p className="text-xs font-bold text-gold">قراءة اليوم — اليوم {todayIndex + 1}</p>
-          <p className="mt-1 text-xl font-bold">
-            {todayBook.name} {today.chapter}
-          </p>
+          <p className="mt-1 text-xl font-bold">{dayLabel(today)}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Link
-              to="/bible/$book/$chapter"
-              params={{ book: String(today.book), chapter: String(today.chapter) }}
-              className="inline-flex min-h-10 items-center rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground"
-            >
-              اقرأ الآن
-            </Link>
+            {today.map((c) => (
+              <Link
+                key={`${c.book}:${c.chapter}`}
+                to="/bible/$book/$chapter"
+                params={{ book: String(c.book), chapter: String(c.chapter) }}
+                className="inline-flex min-h-10 items-center rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground"
+              >
+                {getBook(c.book)?.name} {c.verses ?? c.chapter}
+              </Link>
+            ))}
             <button
               type="button"
               onClick={() => togglePlanDay(todayIndex)}
@@ -140,21 +147,21 @@ function ActivePlan() {
       <details className="rounded-xl border bg-card p-4">
         <summary className="cursor-pointer text-sm font-bold">كل الأيام</summary>
         <ul className="mt-3 grid grid-cols-1 gap-1 sm:grid-cols-2">
-          {plan.chapters.map((c, i) => (
+          {plan.days.map((day, i) => (
             <li key={i} className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
                 checked={active.done.includes(i)}
                 onChange={() => togglePlanDay(i)}
                 aria-label={`اليوم ${i + 1}`}
-                className="size-4 accent-[var(--gold)]"
+                className="size-4 shrink-0 accent-[var(--gold)]"
               />
               <Link
                 to="/bible/$book/$chapter"
-                params={{ book: String(c.book), chapter: String(c.chapter) }}
+                params={{ book: String(day[0]!.book), chapter: String(day[0]!.chapter) }}
                 className="hover:text-gold"
               >
-                {i + 1}. {getBook(c.book)?.name} {c.chapter}
+                {i + 1}. {dayLabel(day)}
               </Link>
             </li>
           ))}

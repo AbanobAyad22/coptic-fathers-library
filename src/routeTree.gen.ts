@@ -24,6 +24,7 @@ import { Route as AuthenticatedFavoritesRouteImport } from './routes/_authentica
 import { Route as AuthenticatedNotesRouteImport } from './routes/_authenticated/notes'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as BibleIndexRouteImport } from './routes/bible.index'
+import { Route as BibleGospelsRouteImport } from './routes/bible.gospels'
 import { Route as BibleMyRouteImport } from './routes/bible.my'
 import { Route as BiblePlanRouteImport } from './routes/bible.plan'
 import { Route as ContentIdRouteImport } from './routes/content.$id'
@@ -120,6 +121,11 @@ const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
 const BibleIndexRoute = BibleIndexRouteImport.update({
   id: '/bible/',
   path: '/bible/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BibleGospelsRoute = BibleGospelsRouteImport.update({
+  id: '/bible/gospels',
+  path: '/bible/gospels',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BibleMyRoute = BibleMyRouteImport.update({
@@ -252,6 +258,7 @@ export interface FileRoutesByFullPath {
   '/favorites': typeof AuthenticatedFavoritesRoute
   '/notes': typeof AuthenticatedNotesRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/bible/gospels': typeof BibleGospelsRoute
   '/bible/my': typeof BibleMyRoute
   '/bible/plan': typeof BiblePlanRoute
   '/content/$id': typeof ContentIdRoute
@@ -289,6 +296,7 @@ export interface FileRoutesByTo {
   '/favorites': typeof AuthenticatedFavoritesRoute
   '/notes': typeof AuthenticatedNotesRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/bible/gospels': typeof BibleGospelsRoute
   '/bible/my': typeof BibleMyRoute
   '/bible/plan': typeof BiblePlanRoute
   '/content/$id': typeof ContentIdRoute
@@ -329,6 +337,7 @@ export interface FileRoutesById {
   '/_authenticated/favorites': typeof AuthenticatedFavoritesRoute
   '/_authenticated/notes': typeof AuthenticatedNotesRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/bible/gospels': typeof BibleGospelsRoute
   '/bible/my': typeof BibleMyRoute
   '/bible/plan': typeof BiblePlanRoute
   '/content/$id': typeof ContentIdRoute
@@ -369,6 +378,7 @@ export interface FileRouteTypes {
     | '/favorites'
     | '/notes'
     | '/profile'
+    | '/bible/gospels'
     | '/bible/my'
     | '/bible/plan'
     | '/content/$id'
@@ -406,6 +416,7 @@ export interface FileRouteTypes {
     | '/favorites'
     | '/notes'
     | '/profile'
+    | '/bible/gospels'
     | '/bible/my'
     | '/bible/plan'
     | '/content/$id'
@@ -445,6 +456,7 @@ export interface FileRouteTypes {
     | '/_authenticated/favorites'
     | '/_authenticated/notes'
     | '/_authenticated/profile'
+    | '/bible/gospels'
     | '/bible/my'
     | '/bible/plan'
     | '/content/$id'
@@ -480,6 +492,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SearchRoute: typeof SearchRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  BibleGospelsRoute: typeof BibleGospelsRoute
   BibleMyRoute: typeof BibleMyRoute
   BiblePlanRoute: typeof BiblePlanRoute
   ContentIdRoute: typeof ContentIdRoute
@@ -601,6 +614,13 @@ declare module '@tanstack/react-router' {
       path: '/bible'
       fullPath: '/bible/'
       preLoaderRoute: typeof BibleIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bible/gospels': {
+      id: '/bible/gospels'
+      path: '/bible/gospels'
+      fullPath: '/bible/gospels'
+      preLoaderRoute: typeof BibleGospelsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bible/my': {
@@ -816,6 +836,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SearchRoute: SearchRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  BibleGospelsRoute: BibleGospelsRoute,
   BibleMyRoute: BibleMyRoute,
   BiblePlanRoute: BiblePlanRoute,
   ContentIdRoute: ContentIdRoute,
