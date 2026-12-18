@@ -130,13 +130,9 @@ function Index() {
           {data.fathers.length === 0 ? (
             <EmptyState>لم يُضف أي أب بعد.</EmptyState>
           ) : (
-            <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-2.5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
+            <ul className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-2 sm:gap-2.5 lg:grid-cols-3">
               {data.fathers.slice(0, 6).map((father, i) => (
-                <li
-                  key={father.id}
-                  style={{ "--i": i } as CSSProperties}
-                  className="rise-in w-[84px] shrink-0 snap-start sm:w-auto"
-                >
+                <li key={father.id} style={{ "--i": i } as CSSProperties} className="rise-in">
                   <Link
                     to="/fathers/$slug"
                     params={{ slug: father.slug }}
@@ -145,7 +141,7 @@ function Index() {
                     <FatherAvatar
                       name={father.name}
                       imageUrl={father.imageUrl}
-                      className="size-[72px] shrink-0 sm:size-14"
+                      className="size-20 shrink-0 sm:size-14"
                     />
                     <span className="line-clamp-2 min-w-0 text-xs font-bold leading-snug group-hover:text-gold sm:flex-1 sm:text-[15px]">
                       {father.name}
