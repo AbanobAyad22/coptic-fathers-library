@@ -61,7 +61,7 @@ const THEMES: ThemeDef[] = [
   { id: "night", label: "ليلي", box: "border-zinc-700 bg-zinc-900 text-zinc-100" },
   {
     id: "parchment",
-    label: "رق قديم",
+    label: "ورق قديم",
     box: "border-[#c9a96a] text-[#3a2a12]",
     style: {
       background:
