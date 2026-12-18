@@ -32,7 +32,7 @@ export function InstallApp() {
   if (installed) return null;
 
   return (
-    <div className="w-full md:mt-3 md:w-auto">
+    <div className="flex w-full flex-col items-center md:mt-3 md:block md:w-auto">
       <button
         type="button"
         onClick={() => {
