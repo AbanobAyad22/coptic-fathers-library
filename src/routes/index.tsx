@@ -130,23 +130,27 @@ function Index() {
           {data.fathers.length === 0 ? (
             <EmptyState>لم يُضف أي أب بعد.</EmptyState>
           ) : (
-            <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-2.5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
               {data.fathers.slice(0, 6).map((father, i) => (
-                <li key={father.id} style={{ "--i": i } as CSSProperties} className="rise-in">
+                <li
+                  key={father.id}
+                  style={{ "--i": i } as CSSProperties}
+                  className="rise-in w-[84px] shrink-0 snap-start sm:w-auto"
+                >
                   <Link
                     to="/fathers/$slug"
                     params={{ slug: father.slug }}
-                    className="group flex items-center gap-3.5 rounded-2xl border border-border/60 bg-card p-3 shadow-soft transition-all active:scale-[0.98] hover:border-gold/60"
+                    className="group flex flex-col items-center gap-2 text-center transition-all active:scale-[0.97] sm:flex-row sm:gap-3.5 sm:rounded-2xl sm:border sm:border-border/60 sm:bg-card sm:p-3 sm:text-start sm:shadow-soft sm:hover:border-gold/60"
                   >
                     <FatherAvatar
                       name={father.name}
                       imageUrl={father.imageUrl}
-                      className="size-14 shrink-0"
+                      className="size-[72px] shrink-0 sm:size-14"
                     />
-                    <span className="min-w-0 flex-1 text-[15px] font-bold leading-snug group-hover:text-gold">
+                    <span className="line-clamp-2 min-w-0 text-xs font-bold leading-snug group-hover:text-gold sm:flex-1 sm:text-[15px]">
                       {father.name}
                     </span>
-                    <ChevronLeft className="size-5 shrink-0 text-gold transition-transform group-hover:-translate-x-1" />
+                    <ChevronLeft className="hidden size-5 sm:block shrink-0 text-gold transition-transform group-hover:-translate-x-1" />
                   </Link>
                 </li>
               ))}
