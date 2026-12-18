@@ -67,32 +67,32 @@ export function SiteFooter() {
         <nav aria-label="روابط سريعة" className="col-span-2 md:col-span-1">
           <h2 className="hidden font-bold text-foreground md:block">روابط سريعة</h2>
           <ul className="flex flex-wrap gap-x-4 text-muted-foreground md:mt-2 md:block">
-            <li>
+            <li className="hidden md:list-item">
               <Link to="/bible" className={LINK}>
                 الكتاب المقدس
               </Link>
             </li>
-            <li>
+            <li className="hidden md:list-item">
               <Link to="/songs" className={LINK}>
                 الترانيم
               </Link>
             </li>
-            <li>
+            <li className="hidden md:list-item">
               <Link to="/groups" className={LINK}>
                 القراءة الجماعية
               </Link>
             </li>
-            <li>
+            <li className="hidden md:list-item">
               <Link to="/quotes" className={LINK}>
                 الأقوال
               </Link>
             </li>
-            <li>
+            <li className="hidden md:list-item">
               <Link to="/topics" className={LINK}>
                 المواضيع
               </Link>
             </li>
-            <li>
+            <li className="hidden md:list-item">
               <Link to="/search" className={LINK}>
                 البحث
               </Link>
