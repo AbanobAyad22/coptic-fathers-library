@@ -308,7 +308,9 @@ export function BibleReader({
       )}
 
       <ol
-        className={`mt-5 space-y-1 rounded-2xl border p-4 font-serif leading-loose sm:p-6 ${theme.box}`}
+        className={`mt-5 rounded-2xl border p-4 font-serif leading-loose sm:p-6 ${
+          full ? "text-justify leading-[2.1]" : "space-y-1"
+        } ${theme.box}`}
         style={{ fontSize: state.settings.size }}
       >
         {verses.map((text, i) => {
@@ -323,13 +325,13 @@ export function BibleReader({
               key={n}
               id={`v${n}`}
               ref={range && n === range.from ? rangeRef : undefined}
-              className="scroll-mt-24"
+              className={`scroll-mt-24 ${full ? "inline" : ""}`}
             >
               <button
                 type="button"
                 onClick={() => toggle(n)}
                 aria-pressed={isSelected}
-                className={`w-full rounded-md px-2 py-0.5 text-start transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
+                className={`${full ? "inline" : "w-full"} rounded-md px-2 py-0.5 text-start transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
                   color ? HIGHLIGHT_BG[color] : ""
                 } ${isSelected ? "outline outline-2 outline-gold" : "hover:bg-gold/10"} ${
                   inRange ? "ring-2 ring-gold/70" : ""
