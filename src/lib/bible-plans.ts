@@ -1,5 +1,4 @@
 import { BIBLE_BOOKS, getBook } from "./bible-books";
-import { GOSPEL_COLUMNS, HARMONY_ROWS, refChapter } from "./bible-harmony";
 
 export type PlanChapter = { book: number; chapter: number; verses?: string };
 
@@ -69,13 +68,6 @@ function wholeBible(count: number): PlanDay[] {
   return a.map((day, i) => [...day, ...b[i]!]);
 }
 
-const gospelsParallel: PlanDay[] = HARMONY_ROWS.map((row) =>
-  GOSPEL_COLUMNS.flatMap((g) => {
-    const ref = row[g.key];
-    return ref ? [{ book: g.book, chapter: refChapter(ref), verses: ref }] : [];
-  }),
-);
-
 /** Short label such as "التكوين 1–3، متى 1". */
 export function dayLabel(day: PlanDay): string {
   const parts: string[] = [];
@@ -119,12 +111,6 @@ export const READING_PLANS: ReadingPlan[] = [
     name: "رسائل بولس الرسول",
     description: "الرسائل الأربع عشرة من رومية إلى العبرانيين، أصحاح كل يوم (١٠٠ يوم)",
     days: single(nt.filter((c) => c.book >= 45 && c.book <= 58)),
-  },
-  {
-    id: "gospels-parallel",
-    name: "الأناجيل المتوازية",
-    description: "المواضع المتشابهة في الأناجيل الأربعة معًا، موضوع كل يوم (٧٨ يومًا)",
-    days: gospelsParallel,
   },
   {
     id: "gospels",

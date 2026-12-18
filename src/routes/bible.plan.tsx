@@ -13,7 +13,7 @@ export const Route = createFileRoute("/bible/plan")({
       {
         name: "description",
         content:
-          "خطط قراءة يومية للكتاب المقدس: الكتاب المقدس في سنة أو سنتين، رسائل بولس، الأناجيل المتوازية، والمزامير والأمثال.",
+          "خطط قراءة يومية للكتاب المقدس: الكتاب المقدس في سنة أو سنتين، رسائل بولس، والمزامير والأمثال.",
       },
     ],
   }),
@@ -42,12 +42,6 @@ function PlanPage() {
           <p className="mt-2 text-sm text-muted-foreground">
             اختر خطة وابدأ اليوم. يُحفظ تقدمك على هذا الجهاز فقط.
           </p>
-          <Link
-            to="/bible/gospels"
-            className="mt-4 inline-block rounded-lg border bg-card px-3 py-2 text-sm font-semibold hover:border-gold"
-          >
-            جدول الأناجيل المتوازية
-          </Link>
           <ul className="mt-5 grid gap-3 sm:grid-cols-2">
             {READING_PLANS.map((p) => (
               <li
