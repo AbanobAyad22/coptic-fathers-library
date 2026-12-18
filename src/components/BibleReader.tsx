@@ -85,7 +85,7 @@ const THEMES: ThemeDef[] = [
     label: "خشوع",
     box: DARK,
     style: {
-      background: `radial-gradient(circle at 20% 30%, rgba(212,175,55,.35) 0 1.5px, transparent 2px), radial-gradient(circle at 70% 60%, rgba(212,175,55,.3) 0 1.5px, transparent 2px), radial-gradient(circle at 45% 85%, rgba(212,175,55,.25) 0 1px, transparent 2px), linear-gradient(180deg, #131a3a 0%, #0b1026 100%)`,
+      background: `radial-gradient(circle at 20% 30%, rgba(212,175,55,.35) 0 1.5px, transparent 2px), radial-gradient(circle at 70% 60%, rgba(212,175,55,.3) 0 1.5px, transparent 2px), radial-gradient(circle at 45% 85%, rgba(212,175,55,.25) 0 1px, transparent 2px), linear-gradient(180deg, #4a1222 0%, #2a0a14 100%)`,
     },
   },
   {
