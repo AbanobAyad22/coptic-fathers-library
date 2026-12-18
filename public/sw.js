@@ -1,8 +1,11 @@
-const CACHE = "fathers-v3";
-const OFFLINE_URLS = ["/"];
+const CACHE = "fathers-v4";
+const OFFLINE_URLS = ["/", "/bible", "/fathers"];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(OFFLINE_URLS)));
+  // Best effort: a failed page must not block installing the worker.
+  event.waitUntil(
+    caches.open(CACHE).then((cache) => Promise.allSettled(OFFLINE_URLS.map((u) => cache.add(u)))),
+  );
   self.skipWaiting();
 });
 
