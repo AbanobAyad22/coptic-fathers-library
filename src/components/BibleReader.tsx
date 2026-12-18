@@ -346,8 +346,10 @@ export function BibleReader({
       )}
 
       <ol
-        className={`mt-5 rounded-2xl border p-4 font-serif leading-loose sm:p-6 ${
-          full ? "flex flex-1 flex-col justify-center border-0 bg-transparent !p-0" : "space-y-1"
+        className={`mt-5 font-serif leading-loose ${
+          full
+            ? "flex flex-1 flex-col justify-center"
+            : "space-y-1 rounded-3xl border border-gold/40 bg-gradient-to-b from-gold/10 to-transparent p-3 shadow-[0_10px_40px_-14px_rgba(180,140,40,0.35)] sm:p-6"
         } ${theme.box}`}
         style={{ fontSize: state.settings.size }}
       >
@@ -367,7 +369,7 @@ export function BibleReader({
               className={
                 full
                   ? "relative mx-auto mt-8 w-full max-w-2xl rounded-3xl border border-gold/50 bg-gradient-to-b from-gold/10 to-transparent px-5 pb-8 pt-12 shadow-[0_10px_40px_-12px_rgba(180,140,40,0.35)]"
-                  : "scroll-mt-24"
+                  : "scroll-mt-24 border-b border-gold/15 last:border-b-0"
               }
             >
               {full && (
@@ -382,21 +384,35 @@ export function BibleReader({
                 type="button"
                 onClick={() => toggle(n)}
                 aria-pressed={isSelected}
-                className={`w-full ${full ? "py-2 text-center leading-[2.2]" : ""} rounded-md px-2 py-0.5 text-start transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
+                className={`w-full ${full ? "py-2 text-center leading-[2.2]" : "flex items-start gap-3 py-2.5"} rounded-md px-2 text-start transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
                   color ? HIGHLIGHT_BG[color] : ""
                 } ${isSelected ? "outline outline-2 outline-gold" : "hover:bg-gold/10"} ${
                   inRange ? "ring-2 ring-gold/70" : ""
                 }`}
               >
                 {!full && (
-                  <sup
-                    className={`ms-1 font-sans text-xs font-bold ${state.settings.theme === "night" ? "text-gold" : "text-[#7a5c14] dark:text-gold"}`}
+                  <span
+                    aria-hidden
+                    className="mt-1.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-gold/70 bg-gold/10 font-sans text-xs font-bold text-[#7a5c14] dark:text-gold"
                   >
                     {n}
-                  </sup>
-                )}{" "}
-                {text}
-                {state.bookmarks.includes(key) && (
+                  </span>
+                )}
+                {full ? (
+                  text
+                ) : (
+                  <span className="min-w-0 flex-1">
+                    <span className="sr-only">{n} </span>
+                    {text}
+                    {state.bookmarks.includes(key) && (
+                      <Bookmark
+                        className="ms-1 inline size-4 fill-gold text-gold"
+                        aria-label="علامة"
+                      />
+                    )}
+                  </span>
+                )}
+                {full && state.bookmarks.includes(key) && (
                   <Bookmark className="ms-1 inline size-4 fill-gold text-gold" aria-label="علامة" />
                 )}
               </button>
