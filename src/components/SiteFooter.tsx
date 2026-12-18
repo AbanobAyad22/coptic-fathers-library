@@ -108,9 +108,6 @@ export function SiteFooter() {
           </ul>
         </nav>
       </div>
-      <p className="border-t px-4 py-4 text-center text-sm text-muted-foreground">
-        كل المحتوى منسوب لأصحابه مع ذكر المصدر
-      </p>
     </footer>
   );
 }
