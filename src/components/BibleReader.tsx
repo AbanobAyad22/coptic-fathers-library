@@ -1,4 +1,15 @@
-import { Bookmark, Copy, Eraser, ImageDown, Share2, StickyNote, Type, X } from "lucide-react";
+import {
+  Bookmark,
+  Copy,
+  Eraser,
+  ImageDown,
+  Maximize2,
+  Minimize2,
+  Share2,
+  StickyNote,
+  Type,
+  X,
+} from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -68,6 +79,7 @@ export function BibleReader({
   const [noteText, setNoteText] = useState("");
   const [showSettings, setShowSettings] = useState(false);
   const [message, setMessage] = useState("");
+  const [full, setFull] = useState(false);
   const rangeRef = useRef<HTMLLIElement | null>(null);
 
   useEffect(() => {
@@ -79,6 +91,28 @@ export function BibleReader({
   useEffect(() => {
     if (range) rangeRef.current?.scrollIntoView({ block: "center" });
   }, [range, book, chapter]);
+
+  // Full-screen reading: a fixed overlay (works on iOS too), plus the Fullscreen API where available.
+  useEffect(() => {
+    if (!full) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setFull(false);
+    };
+    const onFs = () => {
+      if (!document.fullscreenElement) setFull(false);
+    };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("fullscreenchange", onFs);
+    void document.documentElement.requestFullscreen?.().catch(() => undefined);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("fullscreenchange", onFs);
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+    };
+  }, [full]);
 
   useEffect(() => {
     if (!message) return;
@@ -170,18 +204,65 @@ export function BibleReader({
     setSelected([]);
   }
 
+  const sizeIndex = FONT_SIZES.indexOf(state.settings.size);
+  const zoom = (d: number) => {
+    const target = FONT_SIZES[sizeIndex + d];
+    if (target) setSettings({ size: target });
+  };
+
   return (
-    <div>
+    <div
+      className={
+        full
+          ? `fixed inset-0 z-[60] overflow-y-auto px-4 pb-24 pt-3 ${theme.box || "bg-background"}`
+          : undefined
+      }
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => setFull((v) => !v)}
+          aria-pressed={full}
+          className="inline-flex min-h-10 items-center gap-2 rounded-lg border bg-card px-3 text-sm font-semibold text-foreground hover:border-gold"
+        >
+          {full ? (
+            <Minimize2 className="size-4" aria-hidden />
+          ) : (
+            <Maximize2 className="size-4" aria-hidden />
+          )}
+          {full ? "إغلاق ملء الشاشة" : "ملء الشاشة"}
+        </button>
+        {full && (
+          <div className="flex items-center gap-2" role="group" aria-label="تكبير النص">
+            <button
+              type="button"
+              disabled={sizeIndex <= 0}
+              onClick={() => zoom(-1)}
+              aria-label="تصغير الخط"
+              className="size-10 rounded-lg border bg-card text-base font-bold text-foreground hover:border-gold disabled:opacity-40"
+            >
+              أ-
+            </button>
+            <button
+              type="button"
+              disabled={sizeIndex >= FONT_SIZES.length - 1}
+              onClick={() => zoom(1)}
+              aria-label="تكبير الخط"
+              className="size-10 rounded-lg border bg-card text-base font-bold text-foreground hover:border-gold disabled:opacity-40"
+            >
+              أ+
+            </button>
+          </div>
+        )}
         <button
           type="button"
           onClick={() => setShowSettings((v) => !v)}
           aria-expanded={showSettings}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg border bg-card px-3 text-sm font-semibold hover:border-gold"
+          className="inline-flex min-h-10 items-center gap-2 rounded-lg border bg-card px-3 text-sm font-semibold text-foreground hover:border-gold"
         >
           <Type className="size-4" aria-hidden /> إعدادات القراءة
         </button>
-        <p className="text-xs text-muted-foreground">
+        <p className={`text-xs text-muted-foreground ${full ? "hidden" : ""}`}>
           اضغط على آية لتحديدها وتلوينها أو إضافة ملاحظة
         </p>
       </div>

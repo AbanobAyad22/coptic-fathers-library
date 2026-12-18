@@ -15,7 +15,7 @@ export type BibleState = {
 };
 
 const KEY = "bibleState";
-export const FONT_SIZES = [16, 18, 20, 22, 26, 30];
+export const FONT_SIZES = [16, 18, 20, 22, 26, 30, 36, 44];
 
 const EMPTY: BibleState = {
   highlights: {},
