@@ -10,7 +10,8 @@ import { supabase } from "@/integrations/supabase/client";
 
 /** Lets a signed-in user ask the owner for permission to edit the library. */
 export function EditorAccessCard({ userId, email }: { userId: string; email: string }) {
-  const { isAdmin } = useAuth();
+  const { staffRole } = useAuth();
+  const isAdmin = staffRole !== null;
   const queryClient = useQueryClient();
   const [note, setNote] = useState("");
   const key = ["editor-request", userId];

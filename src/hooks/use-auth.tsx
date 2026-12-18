@@ -5,9 +5,23 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 
 import { supabase } from "@/integrations/supabase/client";
 
-type AuthValue = { user: User | null; ready: boolean; isAdmin: boolean };
+export type StaffRole = "admin" | "editor" | "contributor";
 
-const AuthContext = createContext<AuthValue>({ user: null, ready: false, isAdmin: false });
+type AuthValue = {
+  user: User | null;
+  ready: boolean;
+  /** The owner: full access. */
+  isAdmin: boolean;
+  /** Any role that may open the dashboard. */
+  staffRole: StaffRole | null;
+};
+
+const AuthContext = createContext<AuthValue>({
+  user: null,
+  ready: false,
+  isAdmin: false,
+  staffRole: null,
+});
 
 /** The app's single auth subscriber. Components read useAuth(). */
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -31,18 +45,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [router, queryClient]);
 
   const userId = user?.id;
-  const { data: isAdmin } = useQuery({
-    queryKey: ["is-admin", userId],
+  const { data: staffRole } = useQuery({
+    queryKey: ["staff-role", userId],
     enabled: !!userId,
-    queryFn: async () => {
-      if (!userId) return false;
-      const { data } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
-      return data === true;
+    queryFn: async (): Promise<StaffRole | null> => {
+      if (!userId) return null;
+      const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+      const roles = (data ?? []).map((r) => r.role as string);
+      return (["admin", "editor", "contributor"] as const).find((r) => roles.includes(r)) ?? null;
     },
   });
+  const role = user ? (staffRole ?? null) : null;
 
   return (
-    <AuthContext.Provider value={{ user, ready, isAdmin: !!user && isAdmin === true }}>
+    <AuthContext.Provider value={{ user, ready, isAdmin: role === "admin", staffRole: role }}>
       {children}
     </AuthContext.Provider>
   );
@@ -50,4 +66,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function useAuth() {
   return useContext(AuthContext);
+}
+
+/** Owner changes anything; an editor only what they created; a contributor nothing. */
+export function useCanChange() {
+  const { user, staffRole } = useAuth();
+  return (createdBy: string | null | undefined) =>
+    staffRole === "admin" || (staffRole === "editor" && !!user && createdBy === user.id);
 }

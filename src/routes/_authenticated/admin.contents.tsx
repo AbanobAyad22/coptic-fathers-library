@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { BulkImport } from "@/components/BulkImport";
+import { useCanChange } from "@/hooks/use-auth";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { EmptyState } from "@/components/PageStates";
 import { RichTextEditor } from "@/components/RichTextEditor";
@@ -48,6 +49,7 @@ type ContentForm = {
 
 function AdminContents() {
   const queryClient = useQueryClient();
+  const canChange = useCanChange();
   const [form, setForm] = useState<ContentForm | null>(null);
   const [fatherFilter, setFatherFilter] = useState("");
   const [text, setText] = useState("");
@@ -73,7 +75,7 @@ function AdminContents() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("contents")
-        .select("id,title,body,type,father_id,topic_id,source,source_url,published")
+        .select("id,title,body,type,father_id,topic_id,source,source_url,published,created_by")
         .order("created_at", { ascending: false })
         .limit(1000);
       if (error) throw error;
@@ -213,29 +215,31 @@ function AdminContents() {
                   <span className="truncate">{fatherName(c.father_id)}</span>
                 </p>
               </div>
-              <div className="flex shrink-0">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`تعديل ${c.title}`}
-                  onClick={() =>
-                    setForm({
-                      id: c.id,
-                      title: c.title,
-                      body: c.body,
-                      type: c.type,
-                      fatherId: c.father_id,
-                      topicId: c.topic_id ?? "",
-                      source: c.source,
-                      sourceUrl: c.source_url ?? "",
-                      published: c.published,
-                    })
-                  }
-                >
-                  <Pencil className="size-4" />
-                </Button>
-                <ConfirmDelete name={c.title} onConfirm={() => remove.mutate(c.id)} />
-              </div>
+              {canChange(c.created_by) && (
+                <div className="flex shrink-0">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`تعديل ${c.title}`}
+                    onClick={() =>
+                      setForm({
+                        id: c.id,
+                        title: c.title,
+                        body: c.body,
+                        type: c.type,
+                        fatherId: c.father_id,
+                        topicId: c.topic_id ?? "",
+                        source: c.source,
+                        sourceUrl: c.source_url ?? "",
+                        published: c.published,
+                      })
+                    }
+                  >
+                    <Pencil className="size-4" />
+                  </Button>
+                  <ConfirmDelete name={c.title} onConfirm={() => remove.mutate(c.id)} />
+                </div>
+              )}
             </div>
           ))
         )}

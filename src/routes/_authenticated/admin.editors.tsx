@@ -24,9 +24,40 @@ export const Route = createFileRoute("/_authenticated/admin/editors")({
 const KEY = ["admin", "editors"];
 const REQUESTS_KEY = ["admin", "editor-requests"];
 
+type Role = "contributor" | "editor";
+const ROLE_LABELS = {
+  admin: "المالك",
+  editor: "محرر (يضيف ويحذف ما أضافه)",
+  contributor: "رافع محتوى (يضيف فقط)",
+} as const;
+
+function RoleSelect({
+  value,
+  onChange,
+  label,
+}: {
+  value: Role;
+  onChange: (role: Role) => void;
+  label: string;
+}) {
+  return (
+    <select
+      aria-label={label}
+      value={value}
+      onChange={(e) => onChange(e.target.value as Role)}
+      className="h-11 rounded-md border bg-card px-2 text-sm"
+    >
+      <option value="contributor">{ROLE_LABELS.contributor}</option>
+      <option value="editor">{ROLE_LABELS.editor}</option>
+    </select>
+  );
+}
+
 function AdminEditors() {
   const queryClient = useQueryClient();
   const [email, setEmail] = useState("");
+  const [role, setRole] = useState<Role>("contributor");
+  const [requestRoles, setRequestRoles] = useState<Record<string, Role>>({});
 
   const {
     data: editors = [],
@@ -43,11 +74,12 @@ function AdminEditors() {
   });
 
   const approve = useMutation({
-    mutationFn: (userId: string) => approveEditorRequestFn({ data: { userId } }),
+    mutationFn: (userId: string) =>
+      approveEditorRequestFn({ data: { userId, role: requestRoles[userId] ?? "contributor" } }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: KEY });
       void queryClient.invalidateQueries({ queryKey: REQUESTS_KEY });
-      toast.success("أصبح محررًا");
+      toast.success("تم منح الصلاحية");
     },
     onError: (error) => toast.error(error instanceof Error ? error.message : "تعذرت الموافقة"),
   });
@@ -62,17 +94,15 @@ function AdminEditors() {
   });
 
   const add = useMutation({
-    mutationFn: (value: string) => addEditorFn({ data: { email: value } }),
+    mutationFn: (value: string) => addEditorFn({ data: { email: value, role } }),
     onSuccess: (result) => {
       setEmail("");
       void queryClient.invalidateQueries({ queryKey: KEY });
       toast.success(
-        result.active
-          ? "أصبح لديه صلاحية التعديل الآن"
-          : "ستُمنح الصلاحية عند إنشاء الحساب وتأكيد البريد",
+        result.active ? "تم منحه الصلاحية الآن" : "ستُمنح الصلاحية عند إنشاء الحساب وتأكيد البريد",
       );
     },
-    onError: () => toast.error("تعذّرت إضافة المحرر"),
+    onError: (error) => toast.error(error instanceof Error ? error.message : "تعذّرت الإضافة"),
   });
 
   const remove = useMutation({
@@ -92,8 +122,9 @@ function AdminEditors() {
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted-foreground">
-        أي شخص يمكنه إنشاء حساب لاستخدام المفضلة، ويمكنه طلب صلاحية التعديل من ملفه الشخصي فتظهر
-        طلباته هنا. ويمكنك أيضًا إضافة بريد مباشرة؛ يصبح محررًا بمجرد أن ينشئ حسابه ويؤكد بريده.
+        الأدوار: «رافع محتوى» يضيف فقط ولا يحذف ولا يعدّل، و«محرر» يضيف ويعدّل ويحذف ما أضافه هو فقط.
+        المالك وحده يرى المحتوى كله ويدير الصلاحيات والإحصائيات. يمكن لأي شخص طلب صلاحية من ملفه
+        الشخصي فتظهر طلباته هنا، أو أضف بريدًا مباشرة فتُمنح الصلاحية عند تأكيد بريده.
       </p>
 
       {requests.length > 0 && (
@@ -113,6 +144,11 @@ function AdminEditors() {
                   </p>
                   {r.note && <p className="mt-1 text-sm text-muted-foreground">{r.note}</p>}
                 </div>
+                <RoleSelect
+                  label="الدور"
+                  value={requestRoles[r.userId] ?? "contributor"}
+                  onChange={(next) => setRequestRoles((prev) => ({ ...prev, [r.userId]: next }))}
+                />
                 <Button
                   size="sm"
                   onClick={() => approve.mutate(r.userId)}
@@ -134,7 +170,7 @@ function AdminEditors() {
         </section>
       )}
 
-      <form onSubmit={submit} className="flex gap-2">
+      <form onSubmit={submit} className="flex flex-wrap gap-2">
         <Input
           type="email"
           dir="ltr"
@@ -142,11 +178,12 @@ function AdminEditors() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="name@example.com"
-          aria-label="بريد المحرر"
+          aria-label="البريد الإلكتروني"
           className="h-11 bg-card text-left"
         />
+        <RoleSelect label="دور الشخص" value={role} onChange={setRole} />
         <Button type="submit" className="h-11 shrink-0" disabled={add.isPending}>
-          إضافة محرر
+          إضافة
         </Button>
       </form>
 
@@ -155,7 +192,7 @@ function AdminEditors() {
       ) : isError ? (
         <EmptyState>تعذّر تحميل القائمة.</EmptyState>
       ) : editors.length === 0 ? (
-        <EmptyState>لا يوجد محررون بعد.</EmptyState>
+        <EmptyState>لا يوجد أحد بعد.</EmptyState>
       ) : (
         <ul className="divide-y rounded-xl border bg-card">
           {editors.map((editor) => (
@@ -163,7 +200,11 @@ function AdminEditors() {
               <span dir="ltr" className="min-w-0 flex-1 truncate text-left text-sm">
                 {editor.email}
               </span>
-              {editor.isOwner && <Badge>المالك</Badge>}
+              {editor.isOwner ? (
+                <Badge>المالك</Badge>
+              ) : (
+                <Badge variant="secondary">{ROLE_LABELS[editor.role]}</Badge>
+              )}
               <Badge variant={editor.registered ? "secondary" : "outline"}>
                 {editor.registered ? "مفعّل" : "بانتظار التسجيل"}
               </Badge>

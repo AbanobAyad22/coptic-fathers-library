@@ -11,18 +11,22 @@ export type Database = {
       admin_emails: {
         Row: {
           email: string;
+          role: string;
         };
         ComputedFields: never;
         Insert: {
           email: string;
+          role?: string;
         };
         Update: {
+          role?: string;
           email?: string;
         };
         Relationships: [];
       };
       contents: {
         Row: {
+          created_by: string | null;
           published: boolean;
           body: string;
           created_at: string;
@@ -36,6 +40,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          created_by?: string | null;
           published?: boolean;
           body?: string;
           created_at?: string;
@@ -48,6 +53,7 @@ export type Database = {
           type: Database["public"]["Enums"]["content_type"];
         };
         Update: {
+          created_by?: string | null;
           published?: boolean;
           body?: string;
           created_at?: string;
@@ -78,6 +84,7 @@ export type Database = {
       };
       fathers: {
         Row: {
+          created_by: string | null;
           bio: string;
           birth_year: number | null;
           created_at: string;
@@ -91,6 +98,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          created_by?: string | null;
           bio?: string;
           birth_year?: number | null;
           created_at?: string;
@@ -103,6 +111,7 @@ export type Database = {
           sort_order?: number;
         };
         Update: {
+          created_by?: string | null;
           bio?: string;
           birth_year?: number | null;
           created_at?: string;
@@ -486,6 +495,7 @@ export type Database = {
       };
       topics: {
         Row: {
+          created_by: string | null;
           created_at: string;
           id: string;
           name: string;
@@ -493,12 +503,14 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          created_by?: string | null;
           created_at?: string;
           id?: string;
           name: string;
           slug: string;
         };
         Update: {
+          created_by?: string | null;
           created_at?: string;
           id?: string;
           name?: string;
@@ -554,6 +566,14 @@ export type Database = {
         Args: { _group: string };
         Returns: undefined;
       };
+      has_any_role: {
+        Args: { _roles: string[] };
+        Returns: boolean;
+      };
+      can_add_content: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"];
@@ -563,7 +583,7 @@ export type Database = {
       };
     };
     Enums: {
-      app_role: "admin" | "user";
+      app_role: "admin" | "user" | "contributor" | "editor";
       content_type: "book" | "sermon" | "article" | "meditation" | "quote";
     };
     CompositeTypes: {
@@ -686,7 +706,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user"],
+      app_role: ["admin", "user", "contributor", "editor"],
       content_type: ["book", "sermon", "article", "meditation", "quote"],
     },
   },

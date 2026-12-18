@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { useCanChange } from "@/hooks/use-auth";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { EmptyState } from "@/components/PageStates";
 import { Button } from "@/components/ui/button";
@@ -16,12 +17,16 @@ export const Route = createFileRoute("/_authenticated/admin/topics")({
 
 function AdminTopics() {
   const queryClient = useQueryClient();
+  const canChange = useCanChange();
   const [name, setName] = useState("");
 
   const { data: topics = [], isPending } = useQuery({
     queryKey: ["admin", "topics"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("topics").select("id,name,slug").order("name");
+      const { data, error } = await supabase
+        .from("topics")
+        .select("id,name,slug,created_by")
+        .order("name");
       if (error) throw error;
       return data;
     },
@@ -94,7 +99,9 @@ function AdminTopics() {
               className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border bg-card px-3 py-1.5"
             >
               <span className="truncate font-semibold">{t.name}</span>
-              <ConfirmDelete name={t.name} onConfirm={() => remove.mutate(t.id)} />
+              {canChange(t.created_by) && (
+                <ConfirmDelete name={t.name} onConfirm={() => remove.mutate(t.id)} />
+              )}
             </div>
           ))
         )}

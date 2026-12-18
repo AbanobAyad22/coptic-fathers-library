@@ -10,10 +10,15 @@ export type EditorDTO = {
   registered: boolean;
   isSelf: boolean;
   isOwner: boolean;
+  role: StaffRole;
   canRemove: boolean;
 };
 
+export type StaffRole = "admin" | "contributor" | "editor";
+const STAFF_ROLES = ["admin", "contributor", "editor"] as const;
+const roleSchema = z.enum(["contributor", "editor"]);
 const emailSchema = z.object({ email: z.string().trim().toLowerCase().email().max(254) });
+const addSchema = emailSchema.extend({ role: roleSchema });
 
 async function adminDb(context: { supabase: SupabaseClient<Database>; userId: string }) {
   const { data } = await context.supabase.rpc("has_role", {
@@ -50,10 +55,17 @@ export const listEditorsFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<EditorDTO[]> => {
     const db = await adminDb(context);
-    const { data: emails, error } = await db.from("admin_emails").select("email").order("email");
+    const { data: emails, error } = await db
+      .from("admin_emails")
+      .select("email,role")
+      .order("email");
     if (error) throw new Error(error.message);
-    const { data: roles } = await db.from("user_roles").select("user_id").eq("role", "admin");
-    const adminIds = new Set((roles ?? []).map((r) => r.user_id));
+    const { data: roles } = await db
+      .from("user_roles")
+      .select("user_id,role")
+      .in("role", [...STAFF_ROLES]);
+    const roleByUser = new Map((roles ?? []).map((r) => [r.user_id, r.role as StaffRole]));
+    const adminIds = new Set(roleByUser.keys());
     const { data: users } = await db.auth.admin.listUsers({ page: 1, perPage: 1000 });
     const all = users?.users ?? [];
     const byEmail = new Map(all.map((u) => [u.email?.toLowerCase() ?? "", u]));
@@ -61,7 +73,7 @@ export const listEditorsFn = createServerFn({ method: "GET" })
     const listed = new Set(emails.map((row) => row.email.toLowerCase()));
     const roleOnly = all
       .filter((u) => adminIds.has(u.id) && u.email && !listed.has(u.email.toLowerCase()))
-      .map((u) => ({ email: u.email as string }));
+      .map((u) => ({ email: u.email as string, role: roleByUser.get(u.id) ?? "admin" }));
     const ownerId = await findOwnerId(db);
     const viewerIsOwner = ownerId === context.userId;
     return [...emails, ...roleOnly].map((row) => {
@@ -73,26 +85,36 @@ export const listEditorsFn = createServerFn({ method: "GET" })
         registered: !!user && adminIds.has(user.id),
         isSelf,
         isOwner,
+        role: ((user && roleByUser.get(user.id)) ?? row.role) as StaffRole,
         canRemove: viewerIsOwner && !isSelf,
       };
     });
   });
 
+// A person holds one staff role at a time; the owner's admin role is never replaced here.
+async function setRole(db: Awaited<ReturnType<typeof adminDb>>, userId: string, role: StaffRole) {
+  const { data: current } = await db
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId)
+    .eq("role", "admin")
+    .maybeSingle();
+  if (current) throw new Error("هذا الحساب مالك أو مدير بالفعل");
+  await db.from("user_roles").delete().eq("user_id", userId).in("role", ["contributor", "editor"]);
+  const { error } = await db.from("user_roles").insert({ user_id: userId, role });
+  if (error) throw new Error(error.message);
+}
+
 export const addEditorFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => emailSchema.parse(d))
+  .inputValidator((d) => addSchema.parse(d))
   .handler(async ({ context, data }) => {
     const db = await adminDb(context);
-    const { error } = await db.from("admin_emails").upsert({ email: data.email });
+    const { error } = await db.from("admin_emails").upsert({ email: data.email, role: data.role });
     if (error) throw new Error(error.message);
     // Someone who already confirmed their email gets access now; others get it when they confirm.
     const user = await findUserByEmail(db, data.email);
-    if (user?.email_confirmed_at) {
-      const { error: roleError } = await db
-        .from("user_roles")
-        .upsert({ user_id: user.id, role: "admin" }, { onConflict: "user_id,role" });
-      if (roleError) throw new Error(roleError.message);
-    }
+    if (user?.email_confirmed_at) await setRole(db, user.id, data.role);
     return { ok: true, active: !!user?.email_confirmed_at };
   });
 
@@ -108,7 +130,12 @@ export const removeEditorFn = createServerFn({ method: "POST" })
     if (user?.id === context.userId) throw new Error("لا يمكنك سحب صلاحيتك أنت");
     const { error } = await db.from("admin_emails").delete().eq("email", data.email);
     if (error) throw new Error(error.message);
-    if (user) await db.from("user_roles").delete().eq("user_id", user.id).eq("role", "admin");
+    if (user)
+      await db
+        .from("user_roles")
+        .delete()
+        .eq("user_id", user.id)
+        .in("role", [...STAFF_ROLES]);
     return { ok: true };
   });
 
@@ -133,22 +160,20 @@ export const listEditorRequestsFn = createServerFn({ method: "GET" })
   });
 
 const requestIdSchema = z.object({ userId: z.string().uuid() });
+const approveSchema = requestIdSchema.extend({ role: roleSchema });
 
 export const approveEditorRequestFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => requestIdSchema.parse(d))
+  .inputValidator((d) => approveSchema.parse(d))
   .handler(async ({ context, data }) => {
     const db = await adminDb(context);
     const { data: user, error: userError } = await db.auth.admin.getUserById(data.userId);
     if (userError || !user.user?.email) throw new Error("المستخدم غير موجود");
     if (!user.user.email_confirmed_at) throw new Error("لم يؤكد المستخدم بريده بعد");
     const email = user.user.email.toLowerCase();
-    const { error: e1 } = await db.from("admin_emails").upsert({ email });
+    const { error: e1 } = await db.from("admin_emails").upsert({ email, role: data.role });
     if (e1) throw new Error(e1.message);
-    const { error: e2 } = await db
-      .from("user_roles")
-      .upsert({ user_id: data.userId, role: "admin" }, { onConflict: "user_id,role" });
-    if (e2) throw new Error(e2.message);
+    await setRole(db, data.userId, data.role);
     await db.from("editor_requests").delete().eq("user_id", data.userId);
     return { ok: true };
   });

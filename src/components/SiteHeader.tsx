@@ -34,7 +34,7 @@ function Logo() {
 }
 
 export function SiteHeader() {
-  const { user, isAdmin } = useAuth();
+  const { user, staffRole } = useAuth();
   const unread = useGroupUnread();
   const prefs = useReadingPrefs();
   const navigate = useNavigate();
@@ -236,7 +236,7 @@ export function SiteHeader() {
                 <DropdownMenuItem asChild>
                   <Link to="/profile">الملف الشخصي</Link>
                 </DropdownMenuItem>
-                {isAdmin && (
+                {staffRole && (
                   <DropdownMenuItem asChild>
                     <Link to="/admin">لوحة التحكم</Link>
                   </DropdownMenuItem>

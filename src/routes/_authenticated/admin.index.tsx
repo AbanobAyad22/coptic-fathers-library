@@ -4,6 +4,7 @@ import { Pencil, Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { useCanChange } from "@/hooks/use-auth";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { FatherAvatar } from "@/components/FatherAvatar";
 import { EmptyState } from "@/components/PageStates";
@@ -51,6 +52,7 @@ function toYear(value: string): number | null {
 
 function AdminFathers() {
   const queryClient = useQueryClient();
+  const canChange = useCanChange();
   const [form, setForm] = useState<FatherForm | null>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -159,29 +161,31 @@ function AdminFathers() {
                   {f.slug}
                 </p>
               </div>
-              <div className="flex shrink-0">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`تعديل ${f.name}`}
-                  onClick={() =>
-                    setForm({
-                      id: f.id,
-                      name: f.name,
-                      slug: f.slug,
-                      bio: f.bio,
-                      lifeStory: f.life_story,
-                      birthYear: f.birth_year?.toString() ?? "",
-                      reposeYear: f.repose_year?.toString() ?? "",
-                      imageUrl: f.image_url ?? "",
-                      sortOrder: f.sort_order.toString(),
-                    })
-                  }
-                >
-                  <Pencil className="size-4" />
-                </Button>
-                <ConfirmDelete name={f.name} onConfirm={() => remove.mutate(f.id)} />
-              </div>
+              {canChange(f.created_by) && (
+                <div className="flex shrink-0">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`تعديل ${f.name}`}
+                    onClick={() =>
+                      setForm({
+                        id: f.id,
+                        name: f.name,
+                        slug: f.slug,
+                        bio: f.bio,
+                        lifeStory: f.life_story,
+                        birthYear: f.birth_year?.toString() ?? "",
+                        reposeYear: f.repose_year?.toString() ?? "",
+                        imageUrl: f.image_url ?? "",
+                        sortOrder: f.sort_order.toString(),
+                      })
+                    }
+                  >
+                    <Pencil className="size-4" />
+                  </Button>
+                  <ConfirmDelete name={f.name} onConfirm={() => remove.mutate(f.id)} />
+                </div>
+              )}
             </div>
           ))
         )}
