@@ -27,6 +27,10 @@ create trigger on_auth_user_created_profile
   after insert on auth.users
   for each row execute function public.handle_new_user_profile();
 
+insert into storage.buckets (id, name, public)
+values ('images', 'images', false)
+on conflict do nothing;
+
 drop policy "Admins upload father images" on storage.objects;
 drop policy "Admins update father images" on storage.objects;
 drop policy "Admins delete father images" on storage.objects;
