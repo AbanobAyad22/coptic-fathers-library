@@ -1,5 +1,7 @@
 import {
   Bookmark,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   Eraser,
   ImageDown,
@@ -241,6 +243,19 @@ export function BibleReader({
           : undefined
       }
     >
+      {full && (
+        <>
+          <div aria-hidden className="fixed inset-x-0 top-0 h-1 bg-gold/15">
+            <div
+              className="h-full bg-gold transition-all"
+              style={{ width: `${(cur / verses.length) * 100}%` }}
+            />
+          </div>
+          <p className="mb-3 text-center font-serif text-lg font-bold text-gold">
+            {formatRef({ book, chapter })}
+          </p>
+        </>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
@@ -332,7 +347,7 @@ export function BibleReader({
 
       <ol
         className={`mt-5 rounded-2xl border p-4 font-serif leading-loose sm:p-6 ${
-          full ? "flex flex-1 items-center justify-center border-0 bg-transparent" : "space-y-1"
+          full ? "flex flex-1 flex-col justify-center border-0 bg-transparent !p-0" : "space-y-1"
         } ${theme.box}`}
         style={{ fontSize: state.settings.size }}
       >
@@ -349,28 +364,49 @@ export function BibleReader({
               key={n}
               id={`v${n}`}
               ref={range && n === range.from ? rangeRef : undefined}
-              className="scroll-mt-24"
+              className={
+                full
+                  ? "relative mx-auto mt-8 w-full max-w-2xl rounded-3xl border border-gold/50 bg-gradient-to-b from-gold/10 to-transparent px-5 pb-8 pt-12 shadow-[0_10px_40px_-12px_rgba(180,140,40,0.35)]"
+                  : "scroll-mt-24"
+              }
             >
+              {full && (
+                <span
+                  aria-hidden
+                  className="absolute -top-7 start-1/2 flex size-14 -translate-x-1/2 items-center justify-center rounded-full border-2 border-gold bg-background font-sans text-2xl font-bold text-gold shadow-md rtl:translate-x-1/2"
+                >
+                  {n}
+                </span>
+              )}
               <button
                 type="button"
                 onClick={() => toggle(n)}
                 aria-pressed={isSelected}
-                className={`w-full ${full ? "py-4 text-center" : ""} rounded-md px-2 py-0.5 text-start transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
+                className={`w-full ${full ? "py-2 text-center leading-[2.2]" : ""} rounded-md px-2 py-0.5 text-start transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
                   color ? HIGHLIGHT_BG[color] : ""
                 } ${isSelected ? "outline outline-2 outline-gold" : "hover:bg-gold/10"} ${
                   inRange ? "ring-2 ring-gold/70" : ""
                 }`}
               >
-                <sup
-                  className={`ms-1 font-sans text-xs font-bold ${state.settings.theme === "night" ? "text-gold" : "text-[#7a5c14] dark:text-gold"}`}
-                >
-                  {n}
-                </sup>{" "}
+                {!full && (
+                  <sup
+                    className={`ms-1 font-sans text-xs font-bold ${state.settings.theme === "night" ? "text-gold" : "text-[#7a5c14] dark:text-gold"}`}
+                  >
+                    {n}
+                  </sup>
+                )}{" "}
                 {text}
                 {state.bookmarks.includes(key) && (
                   <Bookmark className="ms-1 inline size-4 fill-gold text-gold" aria-label="علامة" />
                 )}
               </button>
+              {full && (
+                <div aria-hidden className="mt-4 flex items-center justify-center gap-3 text-gold">
+                  <span className="h-px w-16 bg-gold/50" />
+                  <span className="text-lg leading-none">✝</span>
+                  <span className="h-px w-16 bg-gold/50" />
+                </div>
+              )}
               {note && (
                 <p className="mx-2 mt-1 flex gap-2 rounded-md border-s-4 border-gold/60 bg-gold/10 px-3 py-1 font-sans text-sm leading-relaxed">
                   <StickyNote className="mt-1 size-4 shrink-0 text-gold" aria-hidden />
@@ -383,25 +419,30 @@ export function BibleReader({
       </ol>
 
       {full && (
-        <div className="mt-4 flex items-center justify-between gap-3 font-sans">
+        <div className="mx-auto mt-8 flex w-full max-w-2xl items-center justify-between gap-3 font-sans">
           <button
             type="button"
             disabled={cur >= verses.length}
             onClick={() => go(1)}
-            className="min-h-11 rounded-lg border bg-card px-5 text-sm font-semibold text-foreground hover:border-gold disabled:opacity-40"
+            aria-label="الآية التالية"
+            className="flex size-14 items-center justify-center rounded-full border-2 border-gold bg-gold/15 text-gold shadow-sm transition active:scale-95 disabled:opacity-30"
           >
-            ← التالية
+            <ChevronLeft className="size-7" aria-hidden />
           </button>
-          <span className="text-sm font-semibold" aria-live="polite">
+          <span
+            className="rounded-full border border-gold/40 bg-card px-5 py-2 text-sm font-semibold text-foreground"
+            aria-live="polite"
+          >
             آية {cur} من {verses.length}
           </span>
           <button
             type="button"
             disabled={cur <= 1}
             onClick={() => go(-1)}
-            className="min-h-11 rounded-lg border bg-card px-5 text-sm font-semibold text-foreground hover:border-gold disabled:opacity-40"
+            aria-label="الآية السابقة"
+            className="flex size-14 items-center justify-center rounded-full border-2 border-gold bg-gold/15 text-gold shadow-sm transition active:scale-95 disabled:opacity-30"
           >
-            السابقة →
+            <ChevronRight className="size-7" aria-hidden />
           </button>
         </div>
       )}
