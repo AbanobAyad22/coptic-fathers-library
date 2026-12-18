@@ -80,6 +80,8 @@ export function BibleReader({
   const [showSettings, setShowSettings] = useState(false);
   const [message, setMessage] = useState("");
   const [full, setFull] = useState(false);
+  const [cur, setCur] = useState(1);
+  const touchX = useRef<number | null>(null);
   const rangeRef = useRef<HTMLLIElement | null>(null);
 
   useEffect(() => {
@@ -99,6 +101,10 @@ export function BibleReader({
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setFull(false);
+      if (e.target instanceof HTMLTextAreaElement) return;
+      // RTL: the left arrow moves forward.
+      if (e.key === "ArrowLeft") setCur((c) => Math.min(c + 1, verses.length));
+      if (e.key === "ArrowRight") setCur((c) => Math.max(c - 1, 1));
     };
     const onFs = () => {
       if (!document.fullscreenElement) setFull(false);
@@ -112,7 +118,7 @@ export function BibleReader({
       document.removeEventListener("fullscreenchange", onFs);
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
     };
-  }, [full]);
+  }, [full, verses.length]);
 
   useEffect(() => {
     if (!message) return;
@@ -204,6 +210,11 @@ export function BibleReader({
     setSelected([]);
   }
 
+  const openFull = () => {
+    setCur(selected[0] ?? range?.from ?? 1);
+    setFull(true);
+  };
+  const go = (d: number) => setCur((c) => Math.min(Math.max(c + d, 1), verses.length));
   const sizeIndex = FONT_SIZES.indexOf(state.settings.size);
   const zoom = (d: number) => {
     const target = FONT_SIZES[sizeIndex + d];
@@ -214,14 +225,26 @@ export function BibleReader({
     <div
       className={
         full
-          ? `fixed inset-0 z-[60] overflow-y-auto px-4 pb-24 pt-3 ${theme.box || "bg-background"}`
+          ? `fixed inset-0 z-[60] flex flex-col overflow-y-auto px-4 pb-24 pt-3 ${theme.box || "bg-background"}`
+          : undefined
+      }
+      onTouchStart={full ? (e) => (touchX.current = e.touches[0]?.clientX ?? null) : undefined}
+      onTouchEnd={
+        full
+          ? (e) => {
+              const start = touchX.current;
+              touchX.current = null;
+              const dx = (e.changedTouches[0]?.clientX ?? 0) - (start ?? 0);
+              if (start === null || Math.abs(dx) < 60) return;
+              go(dx < 0 ? 1 : -1);
+            }
           : undefined
       }
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
-          onClick={() => setFull((v) => !v)}
+          onClick={() => (full ? setFull(false) : openFull())}
           aria-pressed={full}
           className="inline-flex min-h-10 items-center gap-2 rounded-lg border bg-card px-3 text-sm font-semibold text-foreground hover:border-gold"
         >
@@ -309,12 +332,13 @@ export function BibleReader({
 
       <ol
         className={`mt-5 rounded-2xl border p-4 font-serif leading-loose sm:p-6 ${
-          full ? "text-justify leading-[2.1]" : "space-y-1"
+          full ? "flex flex-1 items-center justify-center border-0 bg-transparent" : "space-y-1"
         } ${theme.box}`}
         style={{ fontSize: state.settings.size }}
       >
         {verses.map((text, i) => {
           const n = i + 1;
+          if (full && n !== cur) return null;
           const key = verseKey(book, chapter, n);
           const color = state.highlights[key];
           const note = state.notes[key];
@@ -325,13 +349,13 @@ export function BibleReader({
               key={n}
               id={`v${n}`}
               ref={range && n === range.from ? rangeRef : undefined}
-              className={`scroll-mt-24 ${full ? "inline" : ""}`}
+              className="scroll-mt-24"
             >
               <button
                 type="button"
                 onClick={() => toggle(n)}
                 aria-pressed={isSelected}
-                className={`${full ? "inline" : "w-full"} rounded-md px-2 py-0.5 text-start transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
+                className={`w-full ${full ? "py-4 text-center" : ""} rounded-md px-2 py-0.5 text-start transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
                   color ? HIGHLIGHT_BG[color] : ""
                 } ${isSelected ? "outline outline-2 outline-gold" : "hover:bg-gold/10"} ${
                   inRange ? "ring-2 ring-gold/70" : ""
@@ -357,6 +381,30 @@ export function BibleReader({
           );
         })}
       </ol>
+
+      {full && (
+        <div className="mt-4 flex items-center justify-between gap-3 font-sans">
+          <button
+            type="button"
+            disabled={cur >= verses.length}
+            onClick={() => go(1)}
+            className="min-h-11 rounded-lg border bg-card px-5 text-sm font-semibold text-foreground hover:border-gold disabled:opacity-40"
+          >
+            ← التالية
+          </button>
+          <span className="text-sm font-semibold" aria-live="polite">
+            آية {cur} من {verses.length}
+          </span>
+          <button
+            type="button"
+            disabled={cur <= 1}
+            onClick={() => go(-1)}
+            className="min-h-11 rounded-lg border bg-card px-5 text-sm font-semibold text-foreground hover:border-gold disabled:opacity-40"
+          >
+            السابقة →
+          </button>
+        </div>
+      )}
 
       {selected.length > 0 && (
         <div
