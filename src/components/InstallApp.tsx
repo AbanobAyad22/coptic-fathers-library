@@ -32,7 +32,7 @@ export function InstallApp() {
   if (installed) return null;
 
   return (
-    <div className="mt-3">
+    <div className="w-full md:mt-3 md:w-auto">
       <button
         type="button"
         onClick={() => {

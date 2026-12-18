@@ -14,22 +14,22 @@ export function SiteFooter() {
   const { data: fathers = [] } = useQuery(fathersQuery());
 
   return (
-    <footer className="mt-2 border-t pb-20 lg:pb-0 bg-card/60">
-      <div className="mx-auto grid max-w-5xl grid-cols-2 gap-x-4 gap-y-4 px-4 py-5 text-sm sm:gap-y-8 sm:py-10 md:grid-cols-3 md:gap-8">
-        <div className="col-span-2 md:col-span-1">
+    <footer className="mt-2 border-t pb-16 lg:pb-0 bg-card/60">
+      <div className="mx-auto grid max-w-5xl grid-cols-2 gap-x-4 gap-y-1 px-4 py-3 text-sm sm:gap-y-8 sm:py-10 md:grid-cols-3 md:gap-8">
+        <div className="col-span-2 flex flex-wrap items-center justify-between gap-2 md:col-span-1 md:block">
           <p className="text-lg font-bold text-foreground">مكتبة الآباء</p>
-          <CopticWord className="mt-2 h-4 w-auto text-gold" />
-          <p className="mt-1 text-sm font-semibold text-gold">أنا هو نور العالم</p>
+          <CopticWord className="mt-2 hidden h-4 w-auto text-gold sm:block" />
+          <p className="mt-1 hidden text-sm font-semibold text-gold sm:block">أنا هو نور العالم</p>
           <p className="mt-1 hidden leading-relaxed text-muted-foreground sm:mt-2 sm:block">
             كتب وعظات وأقوال آباء الكنيسة القبطية، وكلمة الله، في مكان واحد منظم.
           </p>
-          <div className="mt-2 flex gap-2 sm:mt-3">
+          <div className="flex gap-2 sm:mt-3">
             <a
               href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="تواصل عبر واتساب"
-              className="inline-flex size-10 items-center justify-center rounded-full bg-[#25D366] text-white hover:opacity-90"
+              className="inline-flex size-9 items-center justify-center rounded-full bg-[#25D366] text-white hover:opacity-90"
             >
               <MessageCircle className="size-5" aria-hidden />
             </a>
@@ -38,7 +38,7 @@ export function SiteFooter() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="صفحتنا على فيسبوك"
-              className="inline-flex size-10 items-center justify-center rounded-full bg-[#1877F2] text-white hover:opacity-90"
+              className="inline-flex size-9 items-center justify-center rounded-full bg-[#1877F2] text-white hover:opacity-90"
             >
               <Facebook className="size-5" aria-hidden />
             </a>
