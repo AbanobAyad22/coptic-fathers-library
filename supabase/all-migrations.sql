@@ -690,3 +690,9 @@ ALTER TABLE public.reading_groups
   ADD COLUMN schedule_days smallint[] NOT NULL DEFAULT '{}'
     CHECK (schedule_days <@ ARRAY[0,1,2,3,4,5,6]::smallint[]),
   ADD COLUMN schedule_time text CHECK (schedule_time ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$');
+
+-- 0011_group_call_posts
+-- A "call" post rings the group's other members (see IncomingCall) and stays in the chat history.
+ALTER TABLE public.group_posts DROP CONSTRAINT group_posts_kind_check;
+ALTER TABLE public.group_posts
+  ADD CONSTRAINT group_posts_kind_check CHECK (kind IN ('comment', 'highlight', 'call'));

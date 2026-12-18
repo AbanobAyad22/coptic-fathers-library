@@ -3,7 +3,9 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Check, Copy, Flame } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { z } from "zod";
 
+import { GroupCall } from "@/components/GroupCall";
 import { GroupChat } from "@/components/GroupChat";
 import { GroupSchedule } from "@/components/GroupSchedule";
 import { EmptyState, PageContainer } from "@/components/PageStates";
@@ -15,6 +17,7 @@ import { UNREAD_KEY } from "@/hooks/use-group-unread";
 import { contentQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/groups/$id")({
+  validateSearch: z.object({ call: z.literal(1).optional().catch(undefined) }),
   head: () => ({
     meta: [{ title: "مجموعة قراءة — مكتبة الآباء" }, { name: "robots", content: "noindex" }],
   }),
@@ -24,6 +27,7 @@ export const Route = createFileRoute("/_authenticated/groups/$id")({
 function GroupPage() {
   const { id } = Route.useParams();
   const { user } = Route.useRouteContext();
+  const { call } = Route.useSearch();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -253,6 +257,8 @@ function GroupPage() {
           {content.data?.title ?? "المحتوى"}
         </Link>
       </p>
+
+      <GroupCall groupId={g.id} userId={user.id} nameOf={nameOf} autoJoin={call === 1} />
 
       <GroupSchedule
         groupId={g.id}

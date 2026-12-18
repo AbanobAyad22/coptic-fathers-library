@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { AssistantWidget } from "@/components/AssistantWidget";
+import { IncomingCall } from "@/components/IncomingCall";
 import { BottomNav } from "@/components/BottomNav";
 import { BibleSync } from "@/components/BibleSync";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -173,6 +174,7 @@ function RootComponent() {
         <Toaster position="top-center" dir="rtl" />
         <BibleSync />
         <BottomNav />
+        <IncomingCall />
         <AssistantWidget />
       </AuthProvider>
     </QueryClientProvider>
