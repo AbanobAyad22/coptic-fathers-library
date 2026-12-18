@@ -8,22 +8,22 @@ import { InstallApp } from "@/components/InstallApp";
 import { fathersQuery } from "@/lib/queries";
 import { FACEBOOK_URL, WHATSAPP_URL } from "@/lib/site";
 
-const LINK = "inline-block py-1.5 hover:text-gold";
+const LINK = "inline-block py-1 hover:text-gold sm:py-1.5";
 
 export function SiteFooter() {
   const { data: fathers = [] } = useQuery(fathersQuery());
 
   return (
     <footer className="mt-2 border-t pb-20 lg:pb-0 bg-card/60">
-      <div className="mx-auto grid max-w-5xl grid-cols-2 gap-x-4 gap-y-8 px-4 py-10 text-sm md:grid-cols-3 md:gap-8">
+      <div className="mx-auto grid max-w-5xl grid-cols-2 gap-x-4 gap-y-4 px-4 py-5 text-sm sm:gap-y-8 sm:py-10 md:grid-cols-3 md:gap-8">
         <div className="col-span-2 md:col-span-1">
           <p className="text-lg font-bold text-foreground">مكتبة الآباء</p>
           <CopticWord className="mt-2 h-4 w-auto text-gold" />
           <p className="mt-1 text-sm font-semibold text-gold">أنا هو نور العالم</p>
-          <p className="mt-2 leading-relaxed text-muted-foreground">
+          <p className="mt-1 hidden leading-relaxed text-muted-foreground sm:mt-2 sm:block">
             كتب وعظات وأقوال آباء الكنيسة القبطية، وكلمة الله، في مكان واحد منظم.
           </p>
-          <div className="mt-3 flex gap-2">
+          <div className="mt-2 flex gap-2 sm:mt-3">
             <a
               href={WHATSAPP_URL}
               target="_blank"
@@ -46,7 +46,7 @@ export function SiteFooter() {
           <InstallApp />
         </div>
 
-        <nav aria-label="الآباء">
+        <nav aria-label="الآباء" className="hidden md:block">
           <h2 className="font-bold text-foreground">الآباء</h2>
           <ul className="mt-2 text-muted-foreground">
             {fathers.slice(0, 5).map((father) => (
@@ -64,9 +64,9 @@ export function SiteFooter() {
           </ul>
         </nav>
 
-        <nav aria-label="روابط سريعة">
-          <h2 className="font-bold text-foreground">روابط سريعة</h2>
-          <ul className="mt-2 text-muted-foreground">
+        <nav aria-label="روابط سريعة" className="col-span-2 md:col-span-1">
+          <h2 className="hidden font-bold text-foreground md:block">روابط سريعة</h2>
+          <ul className="flex flex-wrap gap-x-4 text-muted-foreground md:mt-2 md:block">
             <li>
               <Link to="/bible" className={LINK}>
                 الكتاب المقدس
