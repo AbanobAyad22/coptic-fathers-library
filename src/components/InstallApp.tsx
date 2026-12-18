@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 
 type InstallPrompt = Event & { prompt: () => Promise<void> };
 
-/** Install button: uses the browser's install prompt, or explains the iPhone steps. */
+/** Install button: uses the browser's install prompt, or explains the manual steps. */
 export function InstallApp() {
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
   const [ios, setIos] = useState(false);
@@ -29,7 +29,7 @@ export function InstallApp() {
     };
   }, []);
 
-  if (installed || (!prompt && !ios)) return null;
+  if (installed) return null;
 
   return (
     <div className="mt-3">
@@ -45,7 +45,9 @@ export function InstallApp() {
       </button>
       {hint && (
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          من Safari اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».
+          {ios
+            ? "من Safari اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»."
+            : "من Chrome اضغط قائمة ⋮ في أعلى المتصفح ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»."}
         </p>
       )}
     </div>
