@@ -208,6 +208,26 @@ export function BibleReader({
     }
   }
 
+  async function shareCurrent() {
+    const ref = formatRef({ book, chapter, from: cur });
+    const url = `${window.location.origin}/bible/${book}/${chapter}?v=${cur}`;
+    const text = `«${verses[cur - 1]}»\n— ${ref}`;
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: ref, text, url });
+      } catch {
+        // user dismissed the share sheet
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(`${text}\n${url}`);
+      setMessage("تم النسخ");
+    } catch {
+      setMessage("تعذّر النسخ");
+    }
+  }
+
   async function share() {
     const { text, ref, url } = selectionText();
     if (typeof navigator.share === "function") {
@@ -221,9 +241,9 @@ export function BibleReader({
     await copy();
   }
 
-  async function shareImage() {
-    const { ref } = selectionText();
-    const sorted = [...selected].sort((a, b) => a - b);
+  async function shareImage(only?: number) {
+    const sorted = only ? [only] : [...selected].sort((a, b) => a - b);
+    const ref = formatRef({ book, chapter, from: sorted[0], to: sorted[sorted.length - 1] });
     try {
       const blob = await renderQuoteImage({
         text: sorted.map((v) => verses[v - 1]).join(" "),
@@ -511,6 +531,24 @@ export function BibleReader({
             className="flex size-14 items-center justify-center rounded-full border-2 border-gold bg-gold/15 text-gold shadow-sm transition active:scale-95 disabled:opacity-30"
           >
             <ChevronRight className="size-7" aria-hidden />
+          </button>
+        </div>
+      )}
+      {full && (
+        <div className="mx-auto mt-4 flex w-full max-w-2xl justify-center gap-3 font-sans">
+          <button
+            type="button"
+            onClick={() => void shareImage(cur)}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-gold/50 bg-card px-5 text-sm font-semibold text-foreground hover:border-gold"
+          >
+            <ImageDown className="size-4 text-gold" aria-hidden /> حفظ كصورة
+          </button>
+          <button
+            type="button"
+            onClick={() => void shareCurrent()}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-gold/50 bg-card px-5 text-sm font-semibold text-foreground hover:border-gold"
+          >
+            <Share2 className="size-4 text-gold" aria-hidden /> مشاركة
           </button>
         </div>
       )}
