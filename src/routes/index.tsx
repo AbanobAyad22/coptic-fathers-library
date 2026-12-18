@@ -87,7 +87,7 @@ function Index() {
         </div>
       </section>
 
-      <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 pb-4 pt-10 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pb-4 pt-4 sm:gap-10 sm:px-6 sm:pt-10 lg:px-8">
         <ContinueReading />
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-[1.4fr_1fr]">
@@ -96,18 +96,22 @@ function Index() {
               aria-labelledby="daily-verse"
               className="flex flex-col justify-center rounded-2xl border bg-card p-3 shadow-soft sm:p-6"
             >
-              <p className="text-xs font-bold tracking-widest text-gold">من الكتاب المقدس</p>
-              <h2 id="daily-verse" className="mt-1 text-lg font-bold">
+              <p className="hidden text-xs font-bold tracking-widest text-gold sm:block">
+                من الكتاب المقدس
+              </p>
+              <h2 id="daily-verse" className="text-base font-bold sm:mt-1 sm:text-lg">
                 آية اليوم
               </h2>
               <Link
                 to="/bible/$book/$chapter"
                 params={{ book: String(verse.book), chapter: String(verse.chapter) }}
                 search={{ v: String(verse.verse) }}
-                className="mt-3 block hover:text-gold"
+                className="mt-1.5 block hover:text-gold sm:mt-3"
               >
-                <p className="font-serif text-sm leading-loose sm:text-xl">«{verse.text}»</p>
-                <p className="mt-2 text-sm font-bold text-gold">
+                <p className="line-clamp-3 font-serif text-xs leading-relaxed sm:line-clamp-none sm:text-xl sm:leading-loose">
+                  «{verse.text}»
+                </p>
+                <p className="mt-1 text-xs font-bold text-gold sm:mt-2 sm:text-sm">
                   {formatRef({ book: verse.book, chapter: verse.chapter, from: verse.verse })}
                 </p>
               </Link>

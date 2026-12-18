@@ -45,10 +45,10 @@ export function DailyReading() {
     >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-xs font-bold tracking-widest text-gold">
+          <p className="hidden text-xs font-bold tracking-widest text-gold sm:block">
             {progress ? progress.name : "اقتراح اليوم"}
           </p>
-          <h2 id="daily-reading" className="mt-1 text-lg font-bold">
+          <h2 id="daily-reading" className="text-base font-bold sm:mt-1 sm:text-lg">
             قراءة اليوم
           </h2>
         </div>
@@ -59,20 +59,20 @@ export function DailyReading() {
           </p>
         )}
       </div>
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-2 flex flex-wrap gap-1.5 sm:mt-4 sm:gap-2">
         {items.map((c) => (
           <Link
             key={`${c.book}:${c.chapter}:${c.verses ?? ""}`}
             to="/bible/$book/$chapter"
             params={{ book: String(c.book), chapter: String(c.chapter) }}
-            className="rounded-lg border bg-background px-4 py-2 text-sm font-bold hover:border-gold/60 hover:text-gold"
+            className="rounded-lg border bg-background px-3 py-1 text-xs font-bold sm:px-4 sm:py-2 sm:text-sm hover:border-gold/60 hover:text-gold"
           >
             {getBook(c.book)?.name} {c.verses ?? c.chapter}
           </Link>
         ))}
       </div>
       {progress && (
-        <div className="mt-auto pt-4">
+        <div className="mt-auto pt-2 sm:pt-4">
           <div
             className="h-2 overflow-hidden rounded-full bg-muted"
             role="progressbar"
