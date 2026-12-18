@@ -56,12 +56,12 @@ type ThemeDef = { id: ReaderTheme; label: string; box: string; style?: CSSProper
 const DARK = "border-zinc-700 text-zinc-100";
 
 const THEMES: ThemeDef[] = [
-  { id: "default", label: "عادي", box: "" },
-  { id: "sepia", label: "ورقي", box: "border-[#e0d3b3] bg-[#f4ecd8] text-[#3b2f1e]" },
-  { id: "night", label: "ليلي", box: "border-zinc-700 bg-zinc-900 text-zinc-100" },
+  { id: "default", label: "صفاء", box: "" },
+  { id: "sepia", label: "سكينة", box: "border-[#e0d3b3] bg-[#f4ecd8] text-[#3b2f1e]" },
+  { id: "night", label: "سكون", box: "border-zinc-700 bg-zinc-900 text-zinc-100" },
   {
     id: "parchment",
-    label: "ورق قديم",
+    label: "وقار",
     box: "border-[#c9a96a] text-[#3a2a12]",
     style: {
       background:
@@ -70,19 +70,19 @@ const THEMES: ThemeDef[] = [
   },
   {
     id: "dawn",
-    label: "فجر",
+    label: "أمل",
     box: "border-[#f0c9a0] text-[#3b2a20]",
     style: { background: "linear-gradient(180deg, #fde9d3 0%, #fff6ea 55%, #f6efe6 100%)" },
   },
   {
     id: "olive",
-    label: "زيتوني",
+    label: "هدوء",
     box: "border-[#a9b98a] text-[#27331a]",
     style: { background: "linear-gradient(160deg, #eef3de 0%, #dfe8c6 100%)" },
   },
   {
     id: "royal",
-    label: "ليل ملكي",
+    label: "خشوع",
     box: DARK,
     style: {
       background: `radial-gradient(circle at 20% 30%, rgba(212,175,55,.35) 0 1.5px, transparent 2px), radial-gradient(circle at 70% 60%, rgba(212,175,55,.3) 0 1.5px, transparent 2px), radial-gradient(circle at 45% 85%, rgba(212,175,55,.25) 0 1px, transparent 2px), linear-gradient(180deg, #131a3a 0%, #0b1026 100%)`,
@@ -90,7 +90,7 @@ const THEMES: ThemeDef[] = [
   },
   {
     id: "sky",
-    label: "سماء",
+    label: "انسجام",
     box: "border-[#a8c8e8] text-[#13293d]",
     style: {
       background:
@@ -99,7 +99,7 @@ const THEMES: ThemeDef[] = [
   },
   {
     id: "cross",
-    label: "صلبان",
+    label: "بركة",
     box: "border-[#e0d3b3] text-[#3b2f1e]",
     style: {
       background: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M28 18v20M20 26h16' stroke='%23b8892b' stroke-opacity='.16' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"), #f7f1e2`,
