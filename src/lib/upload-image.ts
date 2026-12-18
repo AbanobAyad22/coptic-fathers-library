@@ -16,6 +16,6 @@ export async function uploadImage(folder: string, file: File): Promise<string> {
   const { error } = await supabase.storage.from("images").upload(path, file, {
     contentType: file.type,
   });
-  if (error) throw new Error("تعذر رفع الصورة.");
+  if (error) throw new Error(`تعذر رفع الصورة: ${error.message}`);
   return `/api/images/${path}`;
 }
