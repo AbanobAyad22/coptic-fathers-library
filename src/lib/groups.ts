@@ -43,3 +43,37 @@ export function streakOf(timestamps: string[], now = new Date()): number {
 export function inviteUrl(origin: string, code: string): string {
   return `${origin}/join/${code}`;
 }
+
+export const WEEKDAYS = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+
+export function scheduleLabel(days: number[], time: string | null): string {
+  if (days.length === 0 || !time) return "";
+  const names = [...days].sort((a, b) => a - b).map((d) => WEEKDAYS[d]);
+  return `${names.join("، ")} الساعة ${time} (بتوقيت القاهرة)`;
+}
+
+/** Days until the next session in Cairo time: 0 = later today, null when no schedule or already passed today and no other day. */
+export function nextSessionIn(
+  days: number[],
+  time: string | null,
+  now = new Date(),
+): number | null {
+  if (days.length === 0 || !time) return null;
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Africa/Cairo",
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(now);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  const today = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday"));
+  const nowMin = Number(get("hour")) * 60 + Number(get("minute"));
+  const [h = 0, m = 0] = time.split(":").map(Number);
+  for (let offset = 0; offset < 8; offset++) {
+    if (!days.includes((today + offset) % 7)) continue;
+    if (offset === 0 && h * 60 + m <= nowMin) continue;
+    return offset;
+  }
+  return null;
+}

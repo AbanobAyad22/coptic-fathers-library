@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { GroupChat } from "@/components/GroupChat";
+import { GroupSchedule } from "@/components/GroupSchedule";
 import { EmptyState, PageContainer } from "@/components/PageStates";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,7 +33,7 @@ function GroupPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("reading_groups")
-        .select("id,name,content_id,owner_id,invite_code")
+        .select("id,name,content_id,owner_id,invite_code,schedule_days,schedule_time")
         .eq("id", id)
         .maybeSingle();
       if (error) throw error;
@@ -252,6 +253,13 @@ function GroupPage() {
           {content.data?.title ?? "المحتوى"}
         </Link>
       </p>
+
+      <GroupSchedule
+        groupId={g.id}
+        isOwner={isOwner}
+        days={g.schedule_days}
+        time={g.schedule_time}
+      />
 
       <section className="mt-6 rounded-lg border bg-card p-4">
         <h2 className="mb-2 font-bold">ترتيب القراء</h2>

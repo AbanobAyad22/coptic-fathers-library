@@ -179,6 +179,8 @@ export type Database = {
           invite_code: string;
           name: string;
           owner_id: string;
+          schedule_days: number[];
+          schedule_time: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -188,6 +190,8 @@ export type Database = {
           invite_code?: string;
           name: string;
           owner_id?: string;
+          schedule_days?: number[];
+          schedule_time?: string | null;
         };
         Update: {
           content_id?: string;
@@ -196,6 +200,8 @@ export type Database = {
           invite_code?: string;
           name?: string;
           owner_id?: string;
+          schedule_days?: number[];
+          schedule_time?: string | null;
         };
         Relationships: [
           {
