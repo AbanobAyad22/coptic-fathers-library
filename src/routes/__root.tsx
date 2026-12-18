@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { AssistantWidget } from "@/components/AssistantWidget";
+import { GroupReminder } from "@/components/GroupReminder";
 import { IncomingCall } from "@/components/IncomingCall";
 import { BottomNav } from "@/components/BottomNav";
 import { BibleSync } from "@/components/BibleSync";
@@ -176,6 +177,7 @@ function RootComponent() {
         <BibleSync />
         <BottomNav />
         <IncomingCall />
+        <GroupReminder />
         <AssistantWidget />
       </AuthProvider>
     </QueryClientProvider>

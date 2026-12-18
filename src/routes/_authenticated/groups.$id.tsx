@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Check, Copy, Flame } from "lucide-react";
+import { Check, Copy, Flame, UserMinus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -195,6 +195,21 @@ function GroupPage() {
     onSuccess: refresh,
     onError: () => toast.error("تعذر الحذف"),
   });
+  const removeMember = useMutation({
+    mutationFn: async (memberId: string) => {
+      const { error } = await supabase
+        .from("group_members")
+        .delete()
+        .eq("group_id", id)
+        .eq("user_id", memberId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["group-members", id] });
+      toast.success("تمت إزالة العضو");
+    },
+    onError: () => toast.error("تعذرت إزالة العضو"),
+  });
   const leave = useMutation({
     mutationFn: async () => {
       const { error } =
@@ -282,6 +297,22 @@ function GroupPage() {
                   <Flame className="size-4" />
                   {b.streak}
                 </span>
+              )}
+              {isOwner && b.userId !== user.id && (
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="size-7 text-muted-foreground hover:text-destructive"
+                  aria-label={`إزالة ${b.name} من المجموعة`}
+                  disabled={removeMember.isPending}
+                  onClick={() => {
+                    if (window.confirm(`إزالة ${b.name} من المجموعة؟`)) {
+                      removeMember.mutate(b.userId);
+                    }
+                  }}
+                >
+                  <UserMinus className="size-4" />
+                </Button>
               )}
             </li>
           ))}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { extractSections, streakOf, WHOLE_SECTION } from "@/lib/groups";
+import { extractSections, minutesToSessionToday, streakOf, WHOLE_SECTION } from "@/lib/groups";
 
 describe("extractSections", () => {
   it("numbers h2 and h3 headings like the table of contents", () => {
@@ -27,5 +27,18 @@ describe("streakOf", () => {
   });
   it("is zero after a gap", () => {
     expect(streakOf(["2026-12-13T08:00:00Z"], now)).toBe(0);
+  });
+});
+
+describe("minutesToSessionToday", () => {
+  // 2026-12-18 is a Friday (5); Cairo is UTC+2 in winter.
+  const at = (hhmm: string) => new Date(`2026-12-18T${hhmm}:00+02:00`);
+  it("counts the minutes until today's session", () => {
+    expect(minutesToSessionToday([5], "20:00", at("19:50"))).toBe(10);
+    expect(minutesToSessionToday([5], "20:00", at("20:03"))).toBe(-3);
+  });
+  it("is null on other days or without a time", () => {
+    expect(minutesToSessionToday([1], "20:00", at("19:50"))).toBeNull();
+    expect(minutesToSessionToday([5], null, at("19:50"))).toBeNull();
   });
 });

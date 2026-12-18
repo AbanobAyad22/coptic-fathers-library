@@ -77,3 +77,24 @@ export function nextSessionIn(
   }
   return null;
 }
+
+/** Minutes from now until today's session in Cairo time (negative once it has started); null if none today. */
+export function minutesToSessionToday(
+  days: number[],
+  time: string | null,
+  now = new Date(),
+): number | null {
+  if (days.length === 0 || !time) return null;
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Africa/Cairo",
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(now);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  const today = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday"));
+  if (!days.includes(today)) return null;
+  const [h = 0, m = 0] = time.split(":").map(Number);
+  return h * 60 + m - (Number(get("hour")) * 60 + Number(get("minute")));
+}
