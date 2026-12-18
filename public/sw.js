@@ -1,4 +1,4 @@
-const CACHE = "fathers-v2";
+const CACHE = "fathers-v3";
 const OFFLINE_URLS = ["/"];
 
 self.addEventListener("install", (event) => {
@@ -36,7 +36,7 @@ self.addEventListener("fetch", (event) => {
           (request.mode === "navigate" ||
             isHtml ||
             isBibleData ||
-            /\.(css|js|svg|woff2?)$/.test(url.pathname))
+            /\.(css|js|svg|png|woff2?)$/.test(url.pathname))
         ) {
           const copy = response.clone();
           void caches.open(CACHE).then((cache) => cache.put(request, copy));

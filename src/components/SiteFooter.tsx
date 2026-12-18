@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { Facebook, MessageCircle } from "lucide-react";
 
 import { CopticWord } from "@/components/CopticWord";
+import { InstallApp } from "@/components/InstallApp";
 import { fathersQuery } from "@/lib/queries";
 import { FACEBOOK_URL, WHATSAPP_URL } from "@/lib/site";
 
@@ -42,6 +43,7 @@ export function SiteFooter() {
               <Facebook className="size-5" aria-hidden />
             </a>
           </div>
+          <InstallApp />
         </div>
 
         <nav aria-label="الآباء">
