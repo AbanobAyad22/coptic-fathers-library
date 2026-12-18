@@ -5,7 +5,7 @@ const MAX = 1.6;
 const STEP = 0.1;
 
 /** Runs before paint (inlined in the page head) so there is no flash. */
-export const READING_PREFS_SCRIPT = `try{var d=document.documentElement;var t=localStorage.getItem("theme");if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))d.classList.add("dark");var s=parseFloat(localStorage.getItem("fontScale"));if(s>=${MIN}&&s<=${MAX})d.style.setProperty("--reading-scale",String(s))}catch(e){}`;
+export const READING_PREFS_SCRIPT = `try{var d=document.documentElement;if(localStorage.getItem("theme")==="dark")d.classList.add("dark");var s=parseFloat(localStorage.getItem("fontScale"));if(s>=${MIN}&&s<=${MAX})d.style.setProperty("--reading-scale",String(s))}catch(e){}`;
 
 export function useReadingPrefs() {
   const [dark, setDark] = useState(false);

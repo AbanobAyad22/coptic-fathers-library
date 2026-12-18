@@ -152,12 +152,7 @@ export function SiteHeader() {
           </Button>
           <DropdownMenu dir="rtl">
             <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="hidden rounded-full lg:inline-flex"
-                aria-label="حجم الخط"
-              >
+              <Button variant="ghost" size="icon" className="rounded-full" aria-label="حجم الخط">
                 <AArrowUp className="size-5" />
               </Button>
             </DropdownMenuTrigger>
@@ -188,7 +183,7 @@ export function SiteHeader() {
             variant="ghost"
             size="icon"
             onClick={prefs.toggleDark}
-            className="hidden rounded-full lg:inline-flex"
+            className="rounded-full"
             aria-label={prefs.dark ? "الوضع النهاري" : "الوضع الليلي"}
           >
             {prefs.dark ? <Sun className="size-5" /> : <Moon className="size-5" />}
