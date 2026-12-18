@@ -12,7 +12,7 @@ import {
   Type,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
 import {
   FONT_SIZES,
@@ -51,10 +51,60 @@ const COLOR_LABEL: Record<HighlightColor, string> = {
   pink: "وردي",
 };
 
-const THEMES: { id: ReaderTheme; label: string; box: string }[] = [
+type ThemeDef = { id: ReaderTheme; label: string; box: string; style?: CSSProperties };
+
+const DARK = "border-zinc-700 text-zinc-100";
+
+const THEMES: ThemeDef[] = [
   { id: "default", label: "عادي", box: "" },
   { id: "sepia", label: "ورقي", box: "border-[#e0d3b3] bg-[#f4ecd8] text-[#3b2f1e]" },
   { id: "night", label: "ليلي", box: "border-zinc-700 bg-zinc-900 text-zinc-100" },
+  {
+    id: "parchment",
+    label: "رق قديم",
+    box: "border-[#c9a96a] text-[#3a2a12]",
+    style: {
+      background:
+        "radial-gradient(ellipse at 15% 10%, rgba(255,255,255,.55), transparent 55%), radial-gradient(ellipse at 90% 95%, rgba(150,100,30,.28), transparent 60%), #ecd9ab",
+    },
+  },
+  {
+    id: "dawn",
+    label: "فجر",
+    box: "border-[#f0c9a0] text-[#3b2a20]",
+    style: { background: "linear-gradient(180deg, #fde9d3 0%, #fff6ea 55%, #f6efe6 100%)" },
+  },
+  {
+    id: "olive",
+    label: "زيتوني",
+    box: "border-[#a9b98a] text-[#27331a]",
+    style: { background: "linear-gradient(160deg, #eef3de 0%, #dfe8c6 100%)" },
+  },
+  {
+    id: "royal",
+    label: "ليل ملكي",
+    box: DARK,
+    style: {
+      background: `radial-gradient(circle at 20% 30%, rgba(212,175,55,.35) 0 1.5px, transparent 2px), radial-gradient(circle at 70% 60%, rgba(212,175,55,.3) 0 1.5px, transparent 2px), radial-gradient(circle at 45% 85%, rgba(212,175,55,.25) 0 1px, transparent 2px), linear-gradient(180deg, #131a3a 0%, #0b1026 100%)`,
+    },
+  },
+  {
+    id: "sky",
+    label: "سماء",
+    box: "border-[#a8c8e8] text-[#13293d]",
+    style: {
+      background:
+        "radial-gradient(ellipse at 20% 0%, rgba(255,255,255,.9), transparent 55%), linear-gradient(180deg, #cfe5f8 0%, #eaf4fc 100%)",
+    },
+  },
+  {
+    id: "cross",
+    label: "صلبان",
+    box: "border-[#e0d3b3] text-[#3b2f1e]",
+    style: {
+      background: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M28 18v20M20 26h16' stroke='%23b8892b' stroke-opacity='.16' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"), #f7f1e2`,
+    },
+  },
 ];
 
 function contiguousRange(verses: number[]): string {
@@ -230,6 +280,7 @@ export function BibleReader({
           ? `fixed inset-0 z-[60] flex flex-col overflow-y-auto px-4 pb-24 pt-3 ${theme.box || "bg-background"}`
           : undefined
       }
+      style={full ? theme.style : undefined}
       onTouchStart={full ? (e) => (touchX.current = e.touches[0]?.clientX ?? null) : undefined}
       onTouchEnd={
         full
@@ -326,14 +377,15 @@ export function BibleReader({
               );
             })}
           </div>
-          <div className="flex items-center gap-2" role="group" aria-label="نمط القراءة">
-            <span className="text-sm font-semibold">النمط</span>
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="الخلفية">
+            <span className="text-sm font-semibold">الخلفية</span>
             {THEMES.map((t) => (
               <button
                 key={t.id}
                 type="button"
                 aria-pressed={state.settings.theme === t.id}
                 onClick={() => setSettings({ theme: t.id })}
+                style={t.style}
                 className={`min-h-9 rounded-lg border px-3 text-sm font-semibold ${t.box} ${
                   state.settings.theme === t.id ? "ring-2 ring-gold" : ""
                 }`}
@@ -351,7 +403,7 @@ export function BibleReader({
             ? "flex flex-1 flex-col justify-center"
             : "space-y-1 rounded-3xl border border-gold/40 bg-gradient-to-b from-gold/10 to-transparent p-3 shadow-[0_10px_40px_-14px_rgba(180,140,40,0.35)] sm:p-6"
         } ${theme.box}`}
-        style={{ fontSize: state.settings.size }}
+        style={{ fontSize: state.settings.size, ...(full ? undefined : theme.style) }}
       >
         {verses.map((text, i) => {
           const n = i + 1;

@@ -2,7 +2,18 @@ import { useSyncExternalStore } from "react";
 
 export const HIGHLIGHT_COLORS = ["yellow", "green", "blue", "pink"] as const;
 export type HighlightColor = (typeof HIGHLIGHT_COLORS)[number];
-export type ReaderTheme = "default" | "sepia" | "night";
+export const READER_THEMES = [
+  "default",
+  "sepia",
+  "night",
+  "parchment",
+  "dawn",
+  "olive",
+  "royal",
+  "sky",
+  "cross",
+] as const;
+export type ReaderTheme = (typeof READER_THEMES)[number];
 
 export type BibleState = {
   highlights: Record<string, HighlightColor>;
@@ -79,9 +90,7 @@ export function sanitizeState(value: unknown): BibleState {
   const s = (isRecord(v.settings) ? v.settings : {}) as RawSettings;
   const settings = {
     size: FONT_SIZES.includes(s.size as number) ? (s.size as number) : EMPTY.settings.size,
-    theme: (["default", "sepia", "night"] as const).includes(s.theme as ReaderTheme)
-      ? (s.theme as ReaderTheme)
-      : "default",
+    theme: READER_THEMES.includes(s.theme as ReaderTheme) ? (s.theme as ReaderTheme) : "default",
   };
   const p = (isRecord(v.plan) ? v.plan : null) as RawPlan | null;
   const plan =
