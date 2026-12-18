@@ -5,6 +5,7 @@ import {
   Copy,
   Eraser,
   ImageDown,
+  Layers,
   Maximize2,
   Minimize2,
   Share2,
@@ -12,13 +13,16 @@ import {
   Type,
   X,
 } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
 import {
   FONT_SIZES,
+  getBibleState,
   HIGHLIGHT_COLORS,
   setHighlight,
   setLastRead,
+  setLastVerse,
   setNote,
   setSettings,
   toggleBookmarks,
@@ -27,7 +31,7 @@ import {
   type HighlightColor,
   type ReaderTheme,
 } from "@/lib/bible-store";
-import { formatRef } from "@/lib/bible-books";
+import { BIBLE_BOOKS, formatRef } from "@/lib/bible-books";
 import { renderQuoteImage } from "@/lib/quote-image";
 
 const HIGHLIGHT_BG: Record<HighlightColor, string> = {
@@ -136,15 +140,78 @@ export function BibleReader({
   const touchX = useRef<number | null>(null);
   const rangeRef = useRef<HTMLLIElement | null>(null);
 
+  const navigate = useNavigate();
+  const single = state.settings.single;
+  const paged = full || single;
+  const bookMeta = BIBLE_BOOKS[book - 1];
+  const nextChapter =
+    bookMeta && chapter < bookMeta.chapters
+      ? { book, chapter: chapter + 1 }
+      : book < BIBLE_BOOKS.length
+        ? { book: book + 1, chapter: 1 }
+        : null;
+  const lenRef = useRef(verses.length);
+  const goRef = useRef<(d: number) => void>(() => undefined);
+
+  // New chapter: go back to the verse the reader stopped at, or the linked verse, or the top.
   useEffect(() => {
     setLastRead(book, chapter);
     setSelected([]);
     setNoteOpen(false);
+    const saved = getBibleState().lastRead;
+    const savedVerse = saved?.book === book && saved.chapter === chapter ? saved.verse : undefined;
+    const start = Math.min(range?.from ?? savedVerse ?? 1, verses.length);
+    setCur(start);
+    if (!range && savedVerse && savedVerse > 1 && !getBibleState().settings.single) {
+      document.getElementById(`v${savedVerse}`)?.scrollIntoView({ block: "center" });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [book, chapter]);
+
+  // Remember the verse in view: the shown verse in one-verse mode, otherwise the first one on screen.
+  useEffect(() => {
+    if (paged) {
+      const t = setTimeout(() => setLastVerse(book, chapter, Math.min(cur, lenRef.current)), 500);
+      return () => clearTimeout(t);
+    }
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const onScroll = () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        for (const el of document.querySelectorAll<HTMLElement>("[data-verse]")) {
+          if (el.getBoundingClientRect().bottom > 140) {
+            setLastVerse(book, chapter, Number(el.dataset["verse"]));
+            break;
+          }
+        }
+      }, 400);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [paged, cur, book, chapter]);
 
   useEffect(() => {
     if (range) rangeRef.current?.scrollIntoView({ block: "center" });
   }, [range, book, chapter]);
+
+  useEffect(() => {
+    lenRef.current = verses.length;
+  }, [verses.length]);
+
+  // One-verse pages: arrow keys (RTL: the left arrow moves forward).
+  useEffect(() => {
+    if (!paged) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement) return;
+      if (e.key === "ArrowLeft") goRef.current(1);
+      if (e.key === "ArrowRight") goRef.current(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [paged]);
 
   // Full-screen reading: a fixed overlay (works on iOS too), plus the Fullscreen API where available.
   useEffect(() => {
@@ -153,10 +220,6 @@ export function BibleReader({
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setFull(false);
-      if (e.target instanceof HTMLTextAreaElement) return;
-      // RTL: the left arrow moves forward.
-      if (e.key === "ArrowLeft") setCur((c) => Math.min(c + 1, verses.length));
-      if (e.key === "ArrowRight") setCur((c) => Math.max(c - 1, 1));
     };
     const onFs = () => {
       if (!document.fullscreenElement) setFull(false);
@@ -170,7 +233,7 @@ export function BibleReader({
       document.removeEventListener("fullscreenchange", onFs);
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
     };
-  }, [full, verses.length]);
+  }, [full]);
 
   useEffect(() => {
     if (!message) return;
@@ -282,11 +345,36 @@ export function BibleReader({
     setSelected([]);
   }
 
+  const savedVerse = () => {
+    const saved = getBibleState().lastRead;
+    return saved?.book === book && saved.chapter === chapter ? saved.verse : undefined;
+  };
   const openFull = () => {
-    setCur(selected[0] ?? range?.from ?? 1);
+    if (!single) setCur(Math.min(selected[0] ?? range?.from ?? savedVerse() ?? 1, verses.length));
     setFull(true);
   };
-  const go = (d: number) => setCur((c) => Math.min(Math.max(c + d, 1), verses.length));
+  const toggleSingle = () => {
+    if (!single) setCur(Math.min(selected[0] ?? savedVerse() ?? 1, verses.length));
+    else
+      setTimeout(() => document.getElementById(`v${cur}`)?.scrollIntoView({ block: "center" }), 50);
+    setSettings({ single: !single });
+  };
+  // Past the last verse the next page is the next chapter.
+  const go = (d: number) => {
+    if (d > 0 && cur >= verses.length) {
+      if (nextChapter) {
+        void navigate({
+          to: "/bible/$book/$chapter",
+          params: { book: String(nextChapter.book), chapter: String(nextChapter.chapter) },
+        });
+      }
+      return;
+    }
+    setCur((c) => Math.min(Math.max(c + d, 1), verses.length));
+  };
+  useEffect(() => {
+    goRef.current = go;
+  });
   const sizeIndex = FONT_SIZES.indexOf(state.settings.size);
   const zoom = (d: number) => {
     const target = FONT_SIZES[sizeIndex + d];
@@ -301,9 +389,9 @@ export function BibleReader({
           : undefined
       }
       style={full ? theme.style : undefined}
-      onTouchStart={full ? (e) => (touchX.current = e.touches[0]?.clientX ?? null) : undefined}
+      onTouchStart={paged ? (e) => (touchX.current = e.touches[0]?.clientX ?? null) : undefined}
       onTouchEnd={
-        full
+        paged
           ? (e) => {
               const start = touchX.current;
               touchX.current = null;
@@ -341,6 +429,16 @@ export function BibleReader({
           )}
           {full ? "إغلاق ملء الشاشة" : "ملء الشاشة"}
         </button>
+        {!full && (
+          <button
+            type="button"
+            onClick={toggleSingle}
+            aria-pressed={single}
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg border bg-card px-3 text-sm font-semibold text-foreground hover:border-gold aria-pressed:border-gold aria-pressed:bg-gold/15"
+          >
+            <Layers className="size-4" aria-hidden /> {single ? "كل الآيات" : "آية واحدة"}
+          </button>
+        )}
         {full && (
           <div className="flex items-center gap-2" role="group" aria-label="تكبير النص">
             <button
@@ -421,13 +519,15 @@ export function BibleReader({
         className={`mt-5 font-serif leading-loose ${
           full
             ? "flex flex-1 flex-col justify-center"
-            : "space-y-1 rounded-3xl border border-gold/40 bg-gradient-to-b from-gold/10 to-transparent p-3 shadow-[0_10px_40px_-14px_rgba(180,140,40,0.35)] sm:p-6"
+            : paged
+              ? "rounded-3xl border border-gold/40 p-3 pb-6 sm:p-6"
+              : "space-y-1 rounded-3xl border border-gold/40 bg-gradient-to-b from-gold/10 to-transparent p-3 shadow-[0_10px_40px_-14px_rgba(180,140,40,0.35)] sm:p-6"
         } ${theme.box}`}
         style={{ fontSize: state.settings.size, ...(full ? undefined : theme.style) }}
       >
         {verses.map((text, i) => {
           const n = i + 1;
-          if (full && n !== cur) return null;
+          if (paged && n !== cur) return null;
           const key = verseKey(book, chapter, n);
           const color = state.highlights[key];
           const note = state.notes[key];
@@ -437,14 +537,15 @@ export function BibleReader({
             <li
               key={n}
               id={`v${n}`}
+              data-verse={n}
               ref={range && n === range.from ? rangeRef : undefined}
               className={
-                full
+                paged
                   ? "relative mx-auto mt-8 w-full max-w-2xl rounded-3xl border border-gold/50 bg-gradient-to-b from-gold/10 to-transparent px-5 pb-8 pt-12 shadow-[0_10px_40px_-12px_rgba(180,140,40,0.35)]"
                   : "scroll-mt-24 border-b border-gold/15 last:border-b-0"
               }
             >
-              {full && (
+              {paged && (
                 <span
                   aria-hidden
                   className="absolute -top-7 start-1/2 flex size-14 -translate-x-1/2 items-center justify-center rounded-full border-2 border-gold bg-background font-sans text-2xl font-bold text-gold shadow-md rtl:translate-x-1/2"
@@ -456,13 +557,13 @@ export function BibleReader({
                 type="button"
                 onClick={() => toggle(n)}
                 aria-pressed={isSelected}
-                className={`w-full ${full ? "py-2 text-center leading-[2.2]" : "flex items-start gap-3 py-2.5"} rounded-md px-2 text-start transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
+                className={`w-full ${paged ? "py-2 text-center leading-[2.2]" : "flex items-start gap-3 py-2.5"} rounded-md px-2 text-start transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
                   color ? HIGHLIGHT_BG[color] : ""
                 } ${isSelected ? "outline outline-2 outline-gold" : "hover:bg-gold/10"} ${
                   inRange ? "ring-2 ring-gold/70" : ""
                 }`}
               >
-                {!full && (
+                {!paged && (
                   <span
                     aria-hidden
                     className="mt-1.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-gold/70 bg-gold/10 font-sans text-xs font-bold text-[#7a5c14] dark:text-gold"
@@ -470,7 +571,7 @@ export function BibleReader({
                     {n}
                   </span>
                 )}
-                {full ? (
+                {paged ? (
                   text
                 ) : (
                   <span className="min-w-0 flex-1">
@@ -484,11 +585,11 @@ export function BibleReader({
                     )}
                   </span>
                 )}
-                {full && state.bookmarks.includes(key) && (
+                {paged && state.bookmarks.includes(key) && (
                   <Bookmark className="ms-1 inline size-4 fill-gold text-gold" aria-label="علامة" />
                 )}
               </button>
-              {full && (
+              {paged && (
                 <div aria-hidden className="mt-4 flex items-center justify-center gap-3 text-gold">
                   <span className="h-px w-16 bg-gold/50" />
                   <span className="text-lg leading-none">✝</span>
@@ -506,16 +607,19 @@ export function BibleReader({
         })}
       </ol>
 
-      {full && (
+      {paged && (
         <div className="mx-auto mt-8 flex w-full max-w-2xl items-center justify-between gap-3 font-sans">
           <button
             type="button"
-            disabled={cur >= verses.length}
+            disabled={cur >= verses.length && !nextChapter}
             onClick={() => go(1)}
-            aria-label="الآية التالية"
-            className="flex size-14 items-center justify-center rounded-full border-2 border-gold bg-gold/15 text-gold shadow-sm transition active:scale-95 disabled:opacity-30"
+            aria-label={cur >= verses.length ? "الأصحاح التالي" : "الآية التالية"}
+            className={`flex h-14 items-center justify-center gap-1 rounded-full border-2 border-gold bg-gold/15 text-gold shadow-sm transition active:scale-95 disabled:opacity-30 ${
+              cur >= verses.length && nextChapter ? "px-4 text-sm font-bold" : "w-14"
+            }`}
           >
             <ChevronLeft className="size-7" aria-hidden />
+            {cur >= verses.length && nextChapter && "الأصحاح التالي"}
           </button>
           <span
             className="rounded-full border border-gold/40 bg-card px-5 py-2 text-sm font-semibold text-foreground"
@@ -534,7 +638,7 @@ export function BibleReader({
           </button>
         </div>
       )}
-      {full && (
+      {paged && (
         <div className="mx-auto mt-4 flex w-full max-w-2xl justify-center gap-3 font-sans">
           <button
             type="button"

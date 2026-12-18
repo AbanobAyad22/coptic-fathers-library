@@ -91,7 +91,7 @@ describe("bible features", () => {
     expect(state.highlights).toEqual({ "43:3:16": "yellow" });
     expect(state.notes).toEqual({ "43:3:16": "ok" });
     expect(state.bookmarks).toEqual(["43:3:16"]);
-    expect(state.settings).toEqual({ size: 20, theme: "default" });
+    expect(state.settings).toEqual({ size: 20, theme: "default", single: false });
   });
 });
 

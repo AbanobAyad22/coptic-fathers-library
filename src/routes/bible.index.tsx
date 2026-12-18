@@ -79,9 +79,10 @@ function BiblePage() {
           <Link
             to="/bible/$book/$chapter"
             params={{ book: String(lastRead.book), chapter: String(lastRead.chapter) }}
+            {...(lastRead.verse ? { search: { v: String(lastRead.verse) } } : {})}
             className="rounded-lg border-2 border-gold/60 bg-card px-3 py-2 hover:text-gold"
           >
-            تابع القراءة: {formatRef(lastRead)}
+            تابع القراءة: {formatRef({ ...lastRead, from: lastRead.verse })}
           </Link>
         )}
         <Link to="/bible/plan" className="rounded-lg border bg-card px-3 py-2 hover:border-gold">

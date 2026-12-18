@@ -19,8 +19,8 @@ export type BibleState = {
   highlights: Record<string, HighlightColor>;
   notes: Record<string, string>;
   bookmarks: string[];
-  lastRead: { book: number; chapter: number } | null;
-  settings: { size: number; theme: ReaderTheme };
+  lastRead: { book: number; chapter: number; verse?: number } | null;
+  settings: { size: number; theme: ReaderTheme; single: boolean };
   plan: { id: string; start: number; done: number[] } | null;
   days: number[];
 };
@@ -33,7 +33,7 @@ const EMPTY: BibleState = {
   notes: {},
   bookmarks: [],
   lastRead: null,
-  settings: { size: 20, theme: "default" },
+  settings: { size: 20, theme: "default", single: false },
   plan: null,
   days: [],
 };
@@ -58,8 +58,8 @@ type RawState = {
   plan?: unknown;
   days?: unknown;
 };
-type RawPos = { book?: unknown; chapter?: unknown };
-type RawSettings = { size?: unknown; theme?: unknown };
+type RawPos = { book?: unknown; chapter?: unknown; verse?: unknown };
+type RawSettings = { size?: unknown; theme?: unknown; single?: unknown };
 type RawPlan = { id?: unknown; start?: unknown; done?: unknown };
 
 export function sanitizeState(value: unknown): BibleState {
@@ -85,12 +85,19 @@ export function sanitizeState(value: unknown): BibleState {
   const lr = (isRecord(v.lastRead) ? v.lastRead : {}) as RawPos;
   const lastRead =
     Number.isInteger(lr.book) && Number.isInteger(lr.chapter)
-      ? { book: lr.book as number, chapter: lr.chapter as number }
+      ? {
+          book: lr.book as number,
+          chapter: lr.chapter as number,
+          ...(Number.isInteger(lr.verse) && (lr.verse as number) >= 1 && (lr.verse as number) <= 200
+            ? { verse: lr.verse as number }
+            : {}),
+        }
       : null;
   const s = (isRecord(v.settings) ? v.settings : {}) as RawSettings;
   const settings = {
     size: FONT_SIZES.includes(s.size as number) ? (s.size as number) : EMPTY.settings.size,
     theme: READER_THEMES.includes(s.theme as ReaderTheme) ? (s.theme as ReaderTheme) : "default",
+    single: s.single === true,
   };
   const p = (isRecord(v.plan) ? v.plan : null) as RawPlan | null;
   const plan =
@@ -217,9 +224,19 @@ export function setLastRead(book: number, chapter: number) {
     if (sameSpot && s.days.includes(today)) return s;
     return {
       ...s,
-      lastRead: { book, chapter },
+      // Keep the verse when re-opening the same chapter; a new chapter starts at its top.
+      lastRead: sameSpot && s.lastRead ? s.lastRead : { book, chapter },
       days: s.days.includes(today) ? s.days : [...s.days, today].slice(-120),
     };
+  });
+}
+
+/** Remembers the verse the reader stopped at in this chapter. */
+export function setLastVerse(book: number, chapter: number, verse: number) {
+  updateBible((s) => {
+    if (s.lastRead?.book !== book || s.lastRead.chapter !== chapter) return s;
+    if (s.lastRead.verse === verse) return s;
+    return { ...s, lastRead: { book, chapter, verse } };
   });
 }
 
